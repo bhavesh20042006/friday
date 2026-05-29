@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "friday-ai"
+version = "0.1.0"
+description = "FRIDAY — Hybrid AI Assistant with biometric voice auth, LangGraph orchestration, and SmolAgents code execution"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Bhavesh Khullar"},
+]
+
+dependencies = [
+    # -- Core --
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "rich>=13.0",
+    "click>=8.1",
+
+    # -- Audio I/O --
+    "sounddevice>=0.4.6",
+    "numpy>=1.24",
+
+    # -- Biometric Auth (SpeechBrain) --
+    "speechbrain>=1.0",
+    "torchaudio>=2.0",
+    "torch>=2.0",
+
+    # -- Speech-to-Text (Faster-Whisper) --
+    "faster-whisper>=1.0",
+
+    # -- LLM Brain --
+    "langchain-core>=0.3",
+    "langchain-anthropic>=0.3",
+    "langchain-openai>=0.3",
+    "langgraph>=0.2",
+    "langgraph-checkpoint-sqlite>=2.0",
+
+    # -- Multi-AI Consensus Engine --
+    "litellm>=1.40",
+    "langchain-google-genai>=2.0",
+
+    # -- Code Execution (SmolAgents) --
+    "smolagents>=1.0",
+
+    # -- Text-to-Speech --
+    "cartesia>=1.0",
+    "pyttsx3>=2.90",
+
+    # -- Full Internet Access --
+    "beautifulsoup4>=4.12",
+    "duckduckgo-search>=6.0",
+    "httpx>=0.27",
+    "lxml>=5.0",
+
+    # -- IoT / Smart Home --
+    "tinytuya>=1.13",
+    "paho-mqtt>=2.0",
+
+    # -- System Automation --
+    "psutil>=5.9",
+
+    # -- Web Server --
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+
+    # -- Utilities --
+    "aiosqlite>=0.20",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "pymongo>=4.6",
+    "opencv-python>=4.8",
+
+    # -- Knowledge & NLP --
+    "arxiv>=2.1.0",
+    "PyPDF2>=3.0.1",
+    "PyMuPDF>=1.23.0",
+    "textblob>=0.18.0",
+    "nltk>=3.8.1",
+    
+    # -- Third-Party APIs --
+    "groq>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+friday = "friday.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["friday*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Storyboard: Escape Artists</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030608;color:#c8d8ff;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,#0a0e1a 0%,#080d18 60%,#0f1424 100%);padding:60px 40px;text-align:center;border-bottom:1px solid #1a2a4a;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#3498db15,transparent 70%)}
+.hero h1{font-size:3rem;font-weight:900;background:linear-gradient(90deg,#3498db,#e74c3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.hero .logline{color:#82b4ff;max-width:700px;margin:16px auto;line-height:1.7;font-size:1.05rem;position:relative}
+.meta-strip{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;position:relative}
+.mbadge{background:#0d1829;border:1px solid #1a2a4a;border-radius:20px;padding:6px 18px;font-size:0.8rem;color:#82b4ff}
+.tabs{display:flex;background:#050810;border-bottom:1px solid #1a2a4a;padding:0 40px}
+.tab{padding:16px 24px;cursor:pointer;font-size:0.9rem;color:#6080aa;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active,.tab:hover{color:#3498db;border-bottom-color:#3498db}
+.panel{display:none;padding:40px} .panel.active{display:block}
+.scenes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px}
+.scene-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}
+.scene-card:hover{transform:translateY(-3px);border-color:#3498db40}
+.scene-top{padding:20px;display:flex;gap:16px;align-items:flex-start}
+.frame-art{width:120px;flex-shrink:0;background:#0a0e1a;border:1px solid #1a2a4a;border-radius:8px;padding:10px;text-align:center;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.frame-ratio{font-size:0.65rem;color:#4a5a7a}
+.frame-shot{font-size:0.85rem;font-weight:700}
+.frame-loc{font-size:0.62rem;color:#5a6a8a;margin-top:2px}
+.scene-info{flex:1;min-width:0}
+.scene-badge{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snum{background:#0d1829;color:#82b4ff;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sbadge{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sdur{font-size:0.72rem;color:#5a6a8a;margin-left:auto}
+.cam,.light{font-size:0.78rem;color:#6080aa;margin-bottom:4px}
+.action-desc{font-size:0.85rem;line-height:1.55;color:#b0c8f0;margin:8px 0}
+.dialogue-block{background:#0d1829;border-left:3px solid #ffd166;padding:8px 12px;border-radius:4px;font-size:0.8rem;color:#ffd166;margin:6px 0;font-style:italic}
+.sfx{font-size:0.75rem;color:#5a7a60;margin-top:4px}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.char-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;padding:20px}
+.char-name-big{font-size:1.1rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.char-role{font-size:0.78rem;color:#82b4ff;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.char-desc{font-size:0.83rem;color:#8090b0;line-height:1.5}
+.palette-row{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+.swatch{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:#8090b0}
+.color-box{width:36px;height:36px;border-radius:8px;border:1px solid #2a3a5a}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:20px 0}
+.prod-item{background:#080d18;border:1px solid #1a2a4a;border-radius:10px;padding:16px}
+.prod-val{font-size:1.2rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.prod-key{font-size:0.75rem;color:#5a6a8a;text-transform:uppercase;letter-spacing:.05em}
+.screenplay{font-family:'Courier Prime',monospace;background:#080810;border:1px solid #1a2a4a;border-radius:12px;padding:40px;max-width:700px;margin:0 auto}
+.slug{text-transform:uppercase;font-weight:700;font-size:0.9rem;margin:20px 0 8px;color:#3498db}
+.action-para{font-size:0.88rem;line-height:1.7;color:#b0c0e0;margin-bottom:12px;white-space:pre-wrap}
+.dialogue-para{text-align:center;margin:16px auto;max-width:350px;font-size:0.88rem;color:#ffd166}
+.char-name{display:block;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.section-title{font-size:1.2rem;font-weight:700;color:#82b4ff;margin-bottom:20px;border-bottom:1px solid #1a2a4a;padding-bottom:10px}
+</style></head><body>
+<div class="hero">
+  <h1>🎬 Escape Artists</h1>
+  <p class="logline">A charismatic thief and a determined detective must escape a maximum-security prison together after being framed for a crime they didn&#x27;t commit</p>
+  <div class="meta-strip">
+    <span class="mbadge">🎭 Action</span>
+    <span class="mbadge">⏱ 1 min</span>
+    <span class="mbadge">🎞 4 scenes</span>
+    <span class="mbadge">🎙 2 characters</span>
+    <span class="mbadge">⏳ ~40s total</span>
+    <span class="mbadge">📅 May 26, 2026</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('storyboard',this)">🎞 Storyboard</div>
+  <div class="tab" onclick="showTab('screenplay',this)">📄 Screenplay</div>
+  <div class="tab" onclick="showTab('production',this)">🎬 Production</div>
+  <div class="tab" onclick="showTab('characters',this)">👥 Characters</div>
+</div>
+<div id="storyboard" class="panel active"><div class="scenes-grid"><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#2c3e5022,#2c3e5008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">INT. MAXIMUM-SECURITY PRISON - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#1</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 10s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Low-key with harsh shadows</p>
+      <p class="action-desc">Jack and Rachel are seen being led down a prison corridor in handcuffs, surrounded by guards</p>
+      <div class="dialogue-block">💬 <em>You&#x27;re going down for this, Griffin. And I&#x27;m going to make sure you rot in here.</em></div>
+      <p class="sfx">🎵 Echoing footsteps and clanging gates</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#66666622,#66666608)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. PRISON CELL - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#2</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 5s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 High-contrast with a single light source</p>
+      <p class="action-desc">Jack picks the lock on his handcuffs, while Rachel looks on in surprise</p>
+      
+      <p class="sfx">🎵 Ticking clock and faint whispering</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#3498db22,#3498db08)">
+    <div class="frame-art" style="border-color:#ffd16640">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ffd166">POV</div>
+      <div class="frame-loc">EXT. PRISON YARD - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#3</span>
+        <span class="sbadge" style="background:#ffd16620;color:#ffd166;border:1px solid #ffd16650">POV</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Drone</p>
+      <p class="light">💡 Moonlit with searchlights</p>
+      <p class="action-desc">Jack and Rachel make a run for the perimeter fence, with guards hot on their heels</p>
+      <div class="dialogue-block">💬 <em>Go, go, go!</em></div>
+      <p class="sfx">🎵 Helicopter overhead and sirens blaring</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#f1c40f22,#f1c40f08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">EXT. PRISON PERIMETER - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#4</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 10s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Warm with a hint of orange</p>
+      <p class="action-desc">Jack and Rachel climb over the fence and drop down to the other side, where they share a moment of triumph and uncertainty</p>
+      <div class="dialogue-block">💬 <em>We did it. Now what?</em></div>
+      <p class="sfx">🎵 Distant sirens and crickets chirping</p>
+    </div>
+  </div>
+</div></div></div>
+<div id="screenplay" class="panel"><div class="screenplay"><div class="slug">INT. MAXIMUM-SECURITY PRISON - NIGHT</div>
+<div class="action-para">Jack and Rachel are seen being led down a prison corridor in handcuffs, surrounded by guards</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>You&#x27;re going down for this, Griffin. And I&#x27;m going to make sure you rot in here. </div><div class="slug">INT. PRISON CELL - NIGHT</div>
+<div class="action-para">Jack picks the lock on his handcuffs, while Rachel looks on in surprise</div>
+<div class="slug">EXT. PRISON YARD - NIGHT</div>
+<div class="action-para">Jack and Rachel make a run for the perimeter fence, with guards hot on their heels</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Go, go, go! </div><div class="slug">EXT. PRISON PERIMETER - NIGHT</div>
+<div class="action-para">Jack and Rachel climb over the fence and drop down to the other side, where they share a moment of triumph and uncertainty</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>We did it. Now what? </div></div></div>
+<div id="production" class="panel">
+  <div class="section-title">🎨 Color Palette — Gritty Noir</div>
+  <div class="palette-row"><div class="swatch"><div class="color-box" style="background:#3498db"></div><span>primary: #3498db</span></div><div class="swatch"><div class="color-box" style="background:#f1c40f"></div><span>secondary: #f1c40f</span></div><div class="swatch"><div class="color-box" style="background:#e74c3c"></div><span>accent: #e74c3c</span></div></div>
+  <div class="section-title">⚙️ Technical Specs</div>
+  <div class="prod-grid">
+    <div class="prod-item"><div class="prod-val">16:9</div><div class="prod-key">Aspect Ratio</div></div>
+    <div class="prod-item"><div class="prod-val">24 fps</div><div class="prod-key">Frame Rate</div></div>
+    <div class="prod-item"><div class="prod-val">High-contrast with deep shadows</div><div class="prod-key">Color Grade</div></div>
+    <div class="prod-item"><div class="prod-val">Anamorphic 35mm</div><div class="prod-key">Lens</div></div>
+    <div class="prod-item"><div class="prod-val">14</div><div class="prod-key">Est. Shoot Days</div></div>
+    <div class="prod-item"><div class="prod-val">4</div><div class="prod-key">Total Scenes</div></div>
+  </div>
+</div>
+<div id="characters" class="panel">
+  <div class="section-title">👥 Character Sheet</div>
+  <div class="char-grid"><div class="char-card"><div class="char-name-big">Jack &#x27;The Ghost&#x27; Griffin</div><div class="char-role">Protagonist/Thief</div><p class="char-desc">A suave and cunning thief with a talent for escaping impossible situations</p></div><div class="char-card"><div class="char-name-big">Detective Rachel Lee</div><div class="char-role">Antagonist/Detective</div><p class="char-desc">A tough and intelligent detective who has been tracking Jack for years, but now must work with him to clear their names</p></div></div>
+</div>
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body></html>

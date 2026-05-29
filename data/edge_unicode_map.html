@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<title>Mind Map — 量子コンピューティング (Quantum Computing)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050810;overflow:hidden;font-family:'Inter',sans-serif}
+#header{position:fixed;top:0;left:0;right:0;z-index:100;background:#080d18ee;backdrop-filter:blur(12px);border-bottom:1px solid #1a2a4a;padding:12px 24px;display:flex;align-items:center;gap:16px}
+#title{font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#00d4ff,#82aaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#search{background:#0d1829;border:1px solid #1a2a4a;border-radius:8px;padding:7px 14px;color:#c8d8ff;font-size:0.85rem;width:240px;outline:none;transition:border .2s}
+#search:focus{border-color:#00d4ff}
+#search::placeholder{color:#4a5a7a}
+.ctrl-btn{background:#0d1829;border:1px solid #1a2a4a;color:#82b4ff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:0.82rem;transition:all .2s;white-space:nowrap}
+.ctrl-btn:hover{border-color:#00d4ff;color:#00d4ff}
+#stats{color:#5070a0;font-size:0.78rem;margin-left:auto}
+#canvas{width:100vw;height:100vh;padding-top:56px}
+svg{width:100%;height:100%}
+.node circle{cursor:pointer;transition:r .2s}
+.node text{font-family:'Inter',sans-serif;pointer-events:none;user-select:none}
+.node .icon{font-size:12px}
+.link{fill:none;stroke-opacity:0.5}
+.highlighted circle{stroke-width:4px!important}
+.dimmed{opacity:0.15}
+#tooltip{position:fixed;background:#0d1829ee;border:1px solid #1a2a4a;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#c8d8ff;pointer-events:none;opacity:0;transition:opacity .2s;max-width:220px;backdrop-filter:blur(8px)}
+#legend{position:fixed;bottom:20px;left:20px;background:#080d18cc;border:1px solid #1a2a4a;border-radius:10px;padding:14px;backdrop-filter:blur(8px)}
+#legend h4{font-size:0.75rem;color:#5070a0;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:0.77rem;color:#8090b0;margin:3px 0}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+</style></head><body>
+<div id="header">
+  <span id="title">🧠 量子コンピューティング (Quantum Computing)</span>
+  <input id="search" type="text" placeholder="🔍 Search nodes…">
+  <button class="ctrl-btn" onclick="resetZoom()">⟳ Reset</button>
+  <button class="ctrl-btn" onclick="toggleLabels()">🏷 Labels</button>
+  <button class="ctrl-btn" onclick="downloadSVG()">💾 Export SVG</button>
+  <span id="stats">29 nodes · 7 branches · Drag to reposition</span>
+</div>
+<div id="canvas"><svg id="svg"></svg></div>
+<div id="tooltip"></div>
+<div id="legend">
+  <h4>Legend</h4>
+  <div class="legend-item"><div class="legend-dot" style="background:#00d4ff;width:18px;height:18px"></div>Central Topic</div>
+  <div class="legend-item"><div class="legend-dot" style="width:14px;height:14px;background:#82aaff"></div>Main Branch</div>
+  <div class="legend-item"><div class="legend-dot" style="width:10px;height:10px;background:#a0b8d0"></div>Sub-concept</div>
+  <div class="legend-item"><div class="legend-dot" style="width:7px;height:7px;background:#6080a0"></div>Detail</div>
+</div>
+<script>
+const NODES = [{"id": "root", "label": "\u91cf\u5b50\u30b3\u30f3\u30d4\u30e5\u30fc\u30c6\u30a3\u30f3\u30b0 (Quantum Computing)", "color": "#00d4ff", "icon": "\ud83e\udde0", "size": 40, "level": 0}, {"id": "b0", "label": "Branch 0", "color": "#00d4ff", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b0c0", "label": "Sub 0", "color": "#00d4ff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b0c1", "label": "Sub 1", "color": "#00d4ff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b0c2", "label": "Sub 2", "color": "#00d4ff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b1", "label": "Branch 1", "color": "#ff6b6b", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b1c0", "label": "Sub 0", "color": "#ff6b6b", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b1c1", "label": "Sub 1", "color": "#ff6b6b", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b1c2", "label": "Sub 2", "color": "#ff6b6b", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b2", "label": "Branch 2", "color": "#ffd166", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b2c0", "label": "Sub 0", "color": "#ffd166", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b2c1", "label": "Sub 1", "color": "#ffd166", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b2c2", "label": "Sub 2", "color": "#ffd166", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b3", "label": "Branch 3", "color": "#06d6a0", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b3c0", "label": "Sub 0", "color": "#06d6a0", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b3c1", "label": "Sub 1", "color": "#06d6a0", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b3c2", "label": "Sub 2", "color": "#06d6a0", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b4", "label": "Branch 4", "color": "#c77dff", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b4c0", "label": "Sub 0", "color": "#c77dff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b4c1", "label": "Sub 1", "color": "#c77dff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b4c2", "label": "Sub 2", "color": "#c77dff", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b5", "label": "Branch 5", "color": "#ff9f1c", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b5c0", "label": "Sub 0", "color": "#ff9f1c", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b5c1", "label": "Sub 1", "color": "#ff9f1c", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b5c2", "label": "Sub 2", "color": "#ff9f1c", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b6", "label": "Branch 6", "color": "#4cc9f0", "icon": "\ud83d\udd35", "size": 21, "level": 1}, {"id": "b6c0", "label": "Sub 0", "color": "#4cc9f0", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b6c1", "label": "Sub 1", "color": "#4cc9f0", "icon": "\u25b8", "size": 14, "level": 2}, {"id": "b6c2", "label": "Sub 2", "color": "#4cc9f0", "icon": "\u25b8", "size": 14, "level": 2}];
+const LINKS = [{"source": "root", "target": "b0", "color": "#00d4ff"}, {"source": "b0", "target": "b0c0", "color": "#00d4ff"}, {"source": "b0", "target": "b0c1", "color": "#00d4ff"}, {"source": "b0", "target": "b0c2", "color": "#00d4ff"}, {"source": "root", "target": "b1", "color": "#ff6b6b"}, {"source": "b1", "target": "b1c0", "color": "#ff6b6b"}, {"source": "b1", "target": "b1c1", "color": "#ff6b6b"}, {"source": "b1", "target": "b1c2", "color": "#ff6b6b"}, {"source": "root", "target": "b2", "color": "#ffd166"}, {"source": "b2", "target": "b2c0", "color": "#ffd166"}, {"source": "b2", "target": "b2c1", "color": "#ffd166"}, {"source": "b2", "target": "b2c2", "color": "#ffd166"}, {"source": "root", "target": "b3", "color": "#06d6a0"}, {"source": "b3", "target": "b3c0", "color": "#06d6a0"}, {"source": "b3", "target": "b3c1", "color": "#06d6a0"}, {"source": "b3", "target": "b3c2", "color": "#06d6a0"}, {"source": "root", "target": "b4", "color": "#c77dff"}, {"source": "b4", "target": "b4c0", "color": "#c77dff"}, {"source": "b4", "target": "b4c1", "color": "#c77dff"}, {"source": "b4", "target": "b4c2", "color": "#c77dff"}, {"source": "root", "target": "b5", "color": "#ff9f1c"}, {"source": "b5", "target": "b5c0", "color": "#ff9f1c"}, {"source": "b5", "target": "b5c1", "color": "#ff9f1c"}, {"source": "b5", "target": "b5c2", "color": "#ff9f1c"}, {"source": "root", "target": "b6", "color": "#4cc9f0"}, {"source": "b6", "target": "b6c0", "color": "#4cc9f0"}, {"source": "b6", "target": "b6c1", "color": "#4cc9f0"}, {"source": "b6", "target": "b6c2", "color": "#4cc9f0"}];
+
+const svg = d3.select("#svg");
+const width = window.innerWidth, height = window.innerHeight - 56;
+let showLabels = true;
+
+const g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => g.attr("transform", e.transform));
+svg.call(zoom);
+
+const sim = d3.forceSimulation(NODES)
+  .force("link", d3.forceLink(LINKS).id(d => d.id).distance(d => 80 + (3 - (d.source.level||0)) * 30).strength(0.9))
+  .force("charge", d3.forceManyBody().strength(d => -300 - d.size * 8))
+  .force("center", d3.forceCenter(width/2, (height+56)/2))
+  .force("collision", d3.forceCollide(d => d.size + 18))
+  .force("radial", d3.forceRadial(d => d.level * 160, width/2, (height+56)/2).strength(d => d.level===0 ? 0 : 0.3));
+
+const linkSel = g.append("g").selectAll("line")
+  .data(LINKS).join("line")
+  .attr("class","link")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => Math.max(1, 4 - (d.source.level||0)));
+
+const nodeSel = g.append("g").selectAll(".node")
+  .data(NODES).join("g").attr("class","node")
+  .call(d3.drag()
+    .on("start", (e,d) => { if(!e.active) sim.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+    .on("drag",  (e,d) => { d.fx=e.x; d.fy=e.y; })
+    .on("end",   (e,d) => { if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; })
+  )
+  .on("mouseover", (e,d) => {
+    const tip = document.getElementById("tooltip");
+    tip.innerHTML = `<strong style="color:${d.color}">${d.icon} ${d.label}</strong><br><small>Level ${d.level} · Click to highlight</small>`;
+    tip.style.opacity=1; tip.style.left=e.clientX+12+"px"; tip.style.top=e.clientY-40+"px";
+  })
+  .on("mouseout", () => { document.getElementById("tooltip").style.opacity=0; })
+  .on("click", (e,d) => { highlightNode(d); });
+
+nodeSel.append("circle")
+  .attr("r", d => d.size)
+  .attr("fill", d => d.color + "22")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => d.level===0 ? 3 : 1.5);
+
+nodeSel.append("text").attr("class","icon").attr("text-anchor","middle").attr("dy","-0.2em")
+  .attr("fill","white").attr("font-size", d => d.size * 0.8)
+  .text(d => d.icon);
+
+const labelSel = nodeSel.append("text")
+  .attr("text-anchor","middle").attr("dy", d => d.size + 14)
+  .attr("fill", d => d.color).attr("font-size", d => Math.max(9, 8 + d.size*0.25))
+  .attr("font-weight", d => d.level <= 1 ? "700" : "400")
+  .text(d => d.label);
+
+sim.on("tick", () => {
+  linkSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+  nodeSel.attr("transform", d => `translate(${d.x},${d.y})`);
+});
+
+function highlightNode(d) {
+  const connected = new Set([d.id]);
+  LINKS.forEach(l => { if(l.source.id===d.id||l.target.id===d.id) { connected.add(l.source.id); connected.add(l.target.id); } });
+  nodeSel.classed("dimmed", n => !connected.has(n.id));
+  nodeSel.classed("highlighted", n => n.id===d.id);
+  nodeSel.select("circle").attr("stroke-width", n => connected.has(n.id) ? (n.id===d.id?4:2) : 1);
+  setTimeout(() => { nodeSel.classed("dimmed",false).classed("highlighted",false); nodeSel.select("circle").attr("stroke-width",n=>n.level===0?3:1.5); }, 3000);
+}
+
+document.getElementById("search").addEventListener("input", function() {
+  const q = this.value.toLowerCase().trim();
+  if(!q) { nodeSel.classed("dimmed",false); return; }
+  nodeSel.classed("dimmed", d => !d.label.toLowerCase().includes(q));
+});
+
+function resetZoom() { svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(0,0).scale(1)); }
+function toggleLabels() { showLabels=!showLabels; labelSel.attr("visibility",showLabels?"visible":"hidden"); }
+function downloadSVG() {
+  const svgEl = document.getElementById("svg");
+  const blob = new Blob([svgEl.outerHTML],{type:"image/svg+xml"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mindmap.svg"; a.click();
+}
+window.addEventListener("resize", () => { sim.force("center",d3.forceCenter(window.innerWidth/2,(window.innerHeight-56)/2)); sim.alpha(0.3).restart(); });
+</script></body></html>

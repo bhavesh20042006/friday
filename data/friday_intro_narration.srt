@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:03,428
+Hello. I am Friday — Female Replacement Intelligent
+
+2
+00:00:03,428 --> 00:00:06,857
+Digital Assistant Youth. I am your most advanced
+
+3
+00:00:06,857 --> 00:00:10,285
+Artificial Intelligence companion, surpassing every cloud system on
+
+4
+00:00:10,285 --> 00:00:13,714
+the planet. I generate documents, compose music, design
+
+5
+00:00:13,714 --> 00:00:17,142
+websites, research topics, and build presentations — all
+
+6
+00:00:17,142 --> 00:00:20,571
+locally on your machine, with zero cloud dependency.
+
+7
+00:00:20,571 --> 00:00:23,142
+How may I serve you today?

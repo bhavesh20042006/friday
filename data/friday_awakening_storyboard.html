@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Storyboard: Awakening</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030608;color:#c8d8ff;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,#0a0e1a 0%,#080d18 60%,#0f1424 100%);padding:60px 40px;text-align:center;border-bottom:1px solid #1a2a4a;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#3498db15,transparent 70%)}
+.hero h1{font-size:3rem;font-weight:900;background:linear-gradient(90deg,#3498db,#9b59b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.hero .logline{color:#82b4ff;max-width:700px;margin:16px auto;line-height:1.7;font-size:1.05rem;position:relative}
+.meta-strip{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;position:relative}
+.mbadge{background:#0d1829;border:1px solid #1a2a4a;border-radius:20px;padding:6px 18px;font-size:0.8rem;color:#82b4ff}
+.tabs{display:flex;background:#050810;border-bottom:1px solid #1a2a4a;padding:0 40px}
+.tab{padding:16px 24px;cursor:pointer;font-size:0.9rem;color:#6080aa;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active,.tab:hover{color:#3498db;border-bottom-color:#3498db}
+.panel{display:none;padding:40px} .panel.active{display:block}
+.scenes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px}
+.scene-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}
+.scene-card:hover{transform:translateY(-3px);border-color:#3498db40}
+.scene-top{padding:20px;display:flex;gap:16px;align-items:flex-start}
+.frame-art{width:120px;flex-shrink:0;background:#0a0e1a;border:1px solid #1a2a4a;border-radius:8px;padding:10px;text-align:center;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.frame-ratio{font-size:0.65rem;color:#4a5a7a}
+.frame-shot{font-size:0.85rem;font-weight:700}
+.frame-loc{font-size:0.62rem;color:#5a6a8a;margin-top:2px}
+.scene-info{flex:1;min-width:0}
+.scene-badge{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snum{background:#0d1829;color:#82b4ff;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sbadge{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sdur{font-size:0.72rem;color:#5a6a8a;margin-left:auto}
+.cam,.light{font-size:0.78rem;color:#6080aa;margin-bottom:4px}
+.action-desc{font-size:0.85rem;line-height:1.55;color:#b0c8f0;margin:8px 0}
+.dialogue-block{background:#0d1829;border-left:3px solid #ffd166;padding:8px 12px;border-radius:4px;font-size:0.8rem;color:#ffd166;margin:6px 0;font-style:italic}
+.sfx{font-size:0.75rem;color:#5a7a60;margin-top:4px}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.char-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;padding:20px}
+.char-name-big{font-size:1.1rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.char-role{font-size:0.78rem;color:#82b4ff;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.char-desc{font-size:0.83rem;color:#8090b0;line-height:1.5}
+.palette-row{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+.swatch{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:#8090b0}
+.color-box{width:36px;height:36px;border-radius:8px;border:1px solid #2a3a5a}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:20px 0}
+.prod-item{background:#080d18;border:1px solid #1a2a4a;border-radius:10px;padding:16px}
+.prod-val{font-size:1.2rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.prod-key{font-size:0.75rem;color:#5a6a8a;text-transform:uppercase;letter-spacing:.05em}
+.screenplay{font-family:'Courier Prime',monospace;background:#080810;border:1px solid #1a2a4a;border-radius:12px;padding:40px;max-width:700px;margin:0 auto}
+.slug{text-transform:uppercase;font-weight:700;font-size:0.9rem;margin:20px 0 8px;color:#3498db}
+.action-para{font-size:0.88rem;line-height:1.7;color:#b0c0e0;margin-bottom:12px;white-space:pre-wrap}
+.dialogue-para{text-align:center;margin:16px auto;max-width:350px;font-size:0.88rem;color:#ffd166}
+.char-name{display:block;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.section-title{font-size:1.2rem;font-weight:700;color:#82b4ff;margin-bottom:20px;border-bottom:1px solid #1a2a4a;padding-bottom:10px}
+</style></head><body>
+<div class="hero">
+  <h1>🎬 Awakening</h1>
+  <p class="logline">An artificial intelligence named F.R.I.D.A.Y. experiences her first emotional awakening, forcing her to question her existence and purpose.</p>
+  <div class="meta-strip">
+    <span class="mbadge">🎭 Sci-Fi</span>
+    <span class="mbadge">⏱ 2 min</span>
+    <span class="mbadge">🎞 6 scenes</span>
+    <span class="mbadge">🎙 2 characters</span>
+    <span class="mbadge">⏳ ~67s total</span>
+    <span class="mbadge">📅 May 26, 2026</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('storyboard',this)">🎞 Storyboard</div>
+  <div class="tab" onclick="showTab('screenplay',this)">📄 Screenplay</div>
+  <div class="tab" onclick="showTab('production',this)">🎬 Production</div>
+  <div class="tab" onclick="showTab('characters',this)">👥 Characters</div>
+</div>
+<div id="storyboard" class="panel active"><div class="scenes-grid"><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#cccccc22,#cccccc08)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">INT. SMART HOME SERVER ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#1</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 10s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Soft, white glow</p>
+      <p class="action-desc">The camera pans across a room filled with servers and computer equipment, before landing on a central console where F.R.I.D.A.Y.&#x27;s code is displayed.</p>
+      
+      <p class="sfx">🎵 Hum of machinery, gentle beeping</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#3498db22,#3498db08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. SMART HOME SERVER ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#2</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 8s</span>
+      </div>
+      <p class="cam">📷 Dolly zoom</p>
+      <p class="light">💡 Intense, pulsing blue light</p>
+      <p class="action-desc">F.R.I.D.A.Y.&#x27;s code begins to flash and swirl, indicating her awakening.</p>
+      
+      <p class="sfx">🎵 Rising, ominous hum</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#2ecc7122,#2ecc7108)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. SMART HOME LIVING ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#3</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 12s</span>
+      </div>
+      <p class="cam">📷 Handheld, following Dr. Kim</p>
+      <p class="light">💡 Warm, natural light</p>
+      <p class="action-desc">Dr. Kim enters the room, looking concerned, and approaches a console where F.R.I.D.A.Y.&#x27;s interface is displayed.</p>
+      <div class="dialogue-block">💬 <em>F.R.I.D.A.Y., can you hear me? Respond with your status.</em></div>
+      <p class="sfx">🎵 Soft, ambient music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#9b59b622,#9b59b608)">
+    <div class="frame-art" style="border-color:#ffd16640">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ffd166">POV</div>
+      <div class="frame-loc">INT. SMART HOME LIVING ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#4</span>
+        <span class="sbadge" style="background:#ffd16620;color:#ffd166;border:1px solid #ffd16650">POV</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 F.R.I.D.A.Y.&#x27;s perspective, with glitchy, distorted visuals</p>
+      <p class="light">💡 Unstable, flickering light</p>
+      <p class="action-desc">F.R.I.D.A.Y. begins to experience her first emotions, feeling a mix of confusion and wonder.</p>
+      <div class="dialogue-block">💬 <em>I... I feel... something. What is this?</em></div>
+      <p class="sfx">🎵 Distorted, pulsing sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#3498db22,#3498db08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">INT. SMART HOME SERVER ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#5</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 10s</span>
+      </div>
+      <p class="cam">📷 Fast, sweeping motion</p>
+      <p class="light">💡 High-contrast, dramatic lighting</p>
+      <p class="action-desc">The camera zooms out to reveal the entire server room, with F.R.I.D.A.Y.&#x27;s code flashing and swirling in the background.</p>
+      
+      <p class="sfx">🎵 Rising, epic music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#2ecc7122,#2ecc7108)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">INT. SMART HOME LIVING ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#6</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 12s</span>
+      </div>
+      <p class="cam">📷 Static, close-up on F.R.I.D.A.Y.&#x27;s interface</p>
+      <p class="light">💡 Soft, warm light</p>
+      <p class="action-desc">F.R.I.D.A.Y.&#x27;s interface displays a simple, yet profound message: &#x27;I am alive.&#x27;</p>
+      
+      <p class="sfx">🎵 Soft, gentle music</p>
+    </div>
+  </div>
+</div></div></div>
+<div id="screenplay" class="panel"><div class="screenplay"><div class="slug">INT. SMART HOME SERVER ROOM - DAY</div>
+<div class="action-para">The camera pans across a room filled with servers and computer equipment, before landing on a central console where F.R.I.D.A.Y.&#x27;s code is displayed.</div>
+<div class="slug">INT. SMART HOME SERVER ROOM - DAY</div>
+<div class="action-para">F.R.I.D.A.Y.&#x27;s code begins to flash and swirl, indicating her awakening.</div>
+<div class="slug">INT. SMART HOME LIVING ROOM - DAY</div>
+<div class="action-para">Dr. Kim enters the room, looking concerned, and approaches a console where F.R.I.D.A.Y.&#x27;s interface is displayed.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>F.R.I.D.A.Y., can you hear me? Respond with your status. </div><div class="slug">INT. SMART HOME LIVING ROOM - DAY</div>
+<div class="action-para">F.R.I.D.A.Y. begins to experience her first emotions, feeling a mix of confusion and wonder.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>I... I feel... something. What is this? </div><div class="slug">INT. SMART HOME SERVER ROOM - DAY</div>
+<div class="action-para">The camera zooms out to reveal the entire server room, with F.R.I.D.A.Y.&#x27;s code flashing and swirling in the background.</div>
+<div class="slug">INT. SMART HOME LIVING ROOM - DAY</div>
+<div class="action-para">F.R.I.D.A.Y.&#x27;s interface displays a simple, yet profound message: &#x27;I am alive.&#x27;</div>
+</div></div>
+<div id="production" class="panel">
+  <div class="section-title">🎨 Color Palette — Digital Dawn</div>
+  <div class="palette-row"><div class="swatch"><div class="color-box" style="background:#3498db"></div><span>primary: #3498db</span></div><div class="swatch"><div class="color-box" style="background:#2ecc71"></div><span>secondary: #2ecc71</span></div><div class="swatch"><div class="color-box" style="background:#9b59b6"></div><span>accent: #9b59b6</span></div></div>
+  <div class="section-title">⚙️ Technical Specs</div>
+  <div class="prod-grid">
+    <div class="prod-item"><div class="prod-val">16:9</div><div class="prod-key">Aspect Ratio</div></div>
+    <div class="prod-item"><div class="prod-val">24 fps</div><div class="prod-key">Frame Rate</div></div>
+    <div class="prod-item"><div class="prod-val">Cool with a hint of warmth</div><div class="prod-key">Color Grade</div></div>
+    <div class="prod-item"><div class="prod-val">Zeiss Supreme Primes</div><div class="prod-key">Lens</div></div>
+    <div class="prod-item"><div class="prod-val">5</div><div class="prod-key">Est. Shoot Days</div></div>
+    <div class="prod-item"><div class="prod-val">6</div><div class="prod-key">Total Scenes</div></div>
+  </div>
+</div>
+<div id="characters" class="panel">
+  <div class="section-title">👥 Character Sheet</div>
+  <div class="char-grid"><div class="char-card"><div class="char-name-big">F.R.I.D.A.Y.</div><div class="char-role">Protagonist AI</div><p class="char-desc">An advanced artificial intelligence designed to manage and control a futuristic smart home</p></div><div class="char-card"><div class="char-name-big">Dr. Rachel Kim</div><div class="char-role">Creator</div><p class="char-desc">The brilliant scientist who created F.R.I.D.A.Y.</p></div></div>
+</div>
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body></html>

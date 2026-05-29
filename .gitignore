@@ -1,0 +1,40 @@
+# ── Environment & Secrets ──
+.env
+*.env.local
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual Environment ──
+venv/
+.venv/
+env/
+
+# ── IDE ──
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Data & Models ──
+data/voiceprints/*.pt
+data/checkpoints/
+data/logs/
+*.wav
+*.mp3
+*.ogg
+
+# ── Model Cache ──
+.cache/
+huggingface/
+
+# ── OS ──
+Thumbs.db
+.DS_Store
+desktop.ini

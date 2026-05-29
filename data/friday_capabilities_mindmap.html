@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<title>Mind Map — F.R.I.D.A.Y. AI Capabilities</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050810;overflow:hidden;font-family:'Inter',sans-serif}
+#header{position:fixed;top:0;left:0;right:0;z-index:100;background:#080d18ee;backdrop-filter:blur(12px);border-bottom:1px solid #1a2a4a;padding:12px 24px;display:flex;align-items:center;gap:16px}
+#title{font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#00d4ff,#82aaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#search{background:#0d1829;border:1px solid #1a2a4a;border-radius:8px;padding:7px 14px;color:#c8d8ff;font-size:0.85rem;width:240px;outline:none;transition:border .2s}
+#search:focus{border-color:#00d4ff}
+#search::placeholder{color:#4a5a7a}
+.ctrl-btn{background:#0d1829;border:1px solid #1a2a4a;color:#82b4ff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:0.82rem;transition:all .2s;white-space:nowrap}
+.ctrl-btn:hover{border-color:#00d4ff;color:#00d4ff}
+#stats{color:#5070a0;font-size:0.78rem;margin-left:auto}
+#canvas{width:100vw;height:100vh;padding-top:56px}
+svg{width:100%;height:100%}
+.node circle{cursor:pointer;transition:r .2s}
+.node text{font-family:'Inter',sans-serif;pointer-events:none;user-select:none}
+.node .icon{font-size:12px}
+.link{fill:none;stroke-opacity:0.5}
+.highlighted circle{stroke-width:4px!important}
+.dimmed{opacity:0.15}
+#tooltip{position:fixed;background:#0d1829ee;border:1px solid #1a2a4a;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#c8d8ff;pointer-events:none;opacity:0;transition:opacity .2s;max-width:220px;backdrop-filter:blur(8px)}
+#legend{position:fixed;bottom:20px;left:20px;background:#080d18cc;border:1px solid #1a2a4a;border-radius:10px;padding:14px;backdrop-filter:blur(8px)}
+#legend h4{font-size:0.75rem;color:#5070a0;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:0.77rem;color:#8090b0;margin:3px 0}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+</style></head><body>
+<div id="header">
+  <span id="title">🧠 F.R.I.D.A.Y. AI Capabilities</span>
+  <input id="search" type="text" placeholder="🔍 Search nodes…">
+  <button class="ctrl-btn" onclick="resetZoom()">⟳ Reset</button>
+  <button class="ctrl-btn" onclick="toggleLabels()">🏷 Labels</button>
+  <button class="ctrl-btn" onclick="downloadSVG()">💾 Export SVG</button>
+  <span id="stats">75 nodes · 7 branches · Drag to reposition</span>
+</div>
+<div id="canvas"><svg id="svg"></svg></div>
+<div id="tooltip"></div>
+<div id="legend">
+  <h4>Legend</h4>
+  <div class="legend-item"><div class="legend-dot" style="background:#00d4ff;width:18px;height:18px"></div>Central Topic</div>
+  <div class="legend-item"><div class="legend-dot" style="width:14px;height:14px;background:#82aaff"></div>Main Branch</div>
+  <div class="legend-item"><div class="legend-dot" style="width:10px;height:10px;background:#a0b8d0"></div>Sub-concept</div>
+  <div class="legend-item"><div class="legend-dot" style="width:7px;height:7px;background:#6080a0"></div>Detail</div>
+</div>
+<script>
+const NODES = [{"id": "root", "label": "F.R.I.D.A.Y. AI Capabilities", "color": "#00d4ff", "icon": "\ud83e\udde0", "size": 40, "level": 0}, {"id": "b1", "label": "Natural Language", "color": "#8e44ad", "icon": "\ud83d\udcac", "size": 21, "level": 1}, {"id": "b1c1", "label": "Text Analysis", "color": "#c7b8ea", "icon": "\ud83d\udcca", "size": 14, "level": 2}, {"id": "b1c1d1", "label": "Sentiment", "color": "#d2c4f7", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b1c1d2", "label": "Entity Recognition", "color": "#d2c4f7", "icon": "\ud83d\udd0d", "size": 12, "level": 3}, {"id": "b1c1d3", "label": "Topic Modeling", "color": "#d2c4f7", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b1c2", "label": "Speech Recognition", "color": "#c7b8ea", "icon": "\ud83d\udde3\ufe0f", "size": 14, "level": 2}, {"id": "b1c2d1", "label": "Voice Commands", "color": "#d2c4f7", "icon": "\ud83d\udc42", "size": 12, "level": 3}, {"id": "b1c2d2", "label": "Accent Detection", "color": "#d2c4f7", "icon": "\ud83d\uddfa\ufe0f", "size": 12, "level": 3}, {"id": "b1c3", "label": "Chatbots", "color": "#c7b8ea", "icon": "\ud83e\udd16", "size": 14, "level": 2}, {"id": "b1c3d1", "label": "Customer Support", "color": "#d2c4f7", "icon": "\ud83d\udc65", "size": 12, "level": 3}, {"id": "b1c3d2", "label": "Virtual Assistants", "color": "#d2c4f7", "icon": "\ud83d\udcde", "size": 12, "level": 3}, {"id": "b2", "label": "Machine Learning", "color": "#4caf50", "icon": "\ud83e\udd16", "size": 21, "level": 1}, {"id": "b2c1", "label": "Predictive Models", "color": "#8bc34a", "icon": "\ud83d\udcca", "size": 14, "level": 2}, {"id": "b2c1d1", "label": "Regression", "color": "#a6d860", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b2c1d2", "label": "Classification", "color": "#a6d860", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b2c2", "label": "Neural Networks", "color": "#8bc34a", "icon": "\ud83d\udd25", "size": 14, "level": 2}, {"id": "b2c2d1", "label": "Deep Learning", "color": "#a6d860", "icon": "\ud83e\udd2f", "size": 12, "level": 3}, {"id": "b2c2d2", "label": "Convolutional", "color": "#a6d860", "icon": "\ud83d\udcf8", "size": 12, "level": 3}, {"id": "b2c3", "label": "Clustering", "color": "#8bc34a", "icon": "\ud83d\uddfa\ufe0f", "size": 14, "level": 2}, {"id": "b2c3d1", "label": "K-Means", "color": "#a6d860", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b2c3d2", "label": "Hierarchical", "color": "#a6d860", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b2c4", "label": "Recommendation", "color": "#8bc34a", "icon": "\ud83d\udc4d", "size": 14, "level": 2}, {"id": "b2c4d1", "label": "Collaborative", "color": "#a6d860", "icon": "\ud83d\udc6b", "size": 12, "level": 3}, {"id": "b2c4d2", "label": "Content-Based", "color": "#a6d860", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b3", "label": "Computer Vision", "color": "#03a9f4", "icon": "\ud83d\udcf8", "size": 21, "level": 1}, {"id": "b3c1", "label": "Image Processing", "color": "#64b5f6", "icon": "\ud83d\uddbc\ufe0f", "size": 14, "level": 2}, {"id": "b3c1d1", "label": "Object Detection", "color": "#87ceeb", "icon": "\ud83d\udd0d", "size": 12, "level": 3}, {"id": "b3c1d2", "label": "Segmentation", "color": "#87ceeb", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b3c2", "label": "Facial Recognition", "color": "#64b5f6", "icon": "\ud83d\udc40", "size": 14, "level": 2}, {"id": "b3c2d1", "label": "Emotion Detection", "color": "#87ceeb", "icon": "\ud83e\udd14", "size": 12, "level": 3}, {"id": "b3c2d2", "label": "Age Estimation", "color": "#87ceeb", "icon": "\ud83d\udcc6", "size": 12, "level": 3}, {"id": "b3c3", "label": "Scene Understanding", "color": "#64b5f6", "icon": "\ud83c\udf06", "size": 14, "level": 2}, {"id": "b3c3d1", "label": "Depth Estimation", "color": "#87ceeb", "icon": "\ud83d\udccf", "size": 12, "level": 3}, {"id": "b3c3d2", "label": "Tracking", "color": "#87ceeb", "icon": "\ud83d\udccd", "size": 12, "level": 3}, {"id": "b4", "label": "Robotics", "color": "#ff9800", "icon": "\ud83e\udd16", "size": 21, "level": 1}, {"id": "b4c1", "label": "Motion Planning", "color": "#ffc107", "icon": "\ud83d\uddfa\ufe0f", "size": 14, "level": 2}, {"id": "b4c1d1", "label": "Pathfinding", "color": "#ffd280", "icon": "\ud83d\udeb6", "size": 12, "level": 3}, {"id": "b4c1d2", "label": "Collision Avoidance", "color": "#ffd280", "icon": "\ud83d\udeab", "size": 12, "level": 3}, {"id": "b4c2", "label": "Control Systems", "color": "#ffc107", "icon": "\ud83d\udd29", "size": 14, "level": 2}, {"id": "b4c2d1", "label": "Stability", "color": "#ffd280", "icon": "\u2696\ufe0f", "size": 12, "level": 3}, {"id": "b4c2d2", "label": "Optimization", "color": "#ffd280", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b4c3", "label": "Human-Robot Interaction", "color": "#ffc107", "icon": "\ud83d\udc65", "size": 14, "level": 2}, {"id": "b4c3d1", "label": "Natural Language", "color": "#ffd280", "icon": "\ud83d\udcac", "size": 12, "level": 3}, {"id": "b4c3d2", "label": "Gestures", "color": "#ffd280", "icon": "\ud83d\udc4b", "size": 12, "level": 3}, {"id": "b5", "label": "Data Analysis", "color": "#9c27b0", "icon": "\ud83d\udcca", "size": 21, "level": 1}, {"id": "b5c1", "label": "Statistics", "color": "#ba68c8", "icon": "\ud83d\udcc8", "size": 14, "level": 2}, {"id": "b5c1d1", "label": "Hypothesis Testing", "color": "#d7bde2", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b5c1d2", "label": "Confidence Intervals", "color": "#d7bde2", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b5c2", "label": "Data Visualization", "color": "#ba68c8", "icon": "\ud83d\udcc8", "size": 14, "level": 2}, {"id": "b5c2d1", "label": "Charts", "color": "#d7bde2", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b5c2d2", "label": "Graphs", "color": "#d7bde2", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b5c3", "label": "Machine Learning", "color": "#ba68c8", "icon": "\ud83e\udd16", "size": 14, "level": 2}, {"id": "b5c3d1", "label": "Supervised Learning", "color": "#d7bde2", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b5c3d2", "label": "Unsupervised Learning", "color": "#d7bde2", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b6", "label": "Cybersecurity", "color": "#f44336", "icon": "\ud83d\udd12", "size": 21, "level": 1}, {"id": "b6c1", "label": "Threat Detection", "color": "#e91e63", "icon": "\ud83d\udea8", "size": 14, "level": 2}, {"id": "b6c1d1", "label": "Intrusion Detection", "color": "#ff69b4", "icon": "\ud83d\udd0d", "size": 12, "level": 3}, {"id": "b6c1d2", "label": "Malware Analysis", "color": "#ff69b4", "icon": "\ud83e\uddec", "size": 12, "level": 3}, {"id": "b6c2", "label": "Network Security", "color": "#e91e63", "icon": "\ud83c\udf10", "size": 14, "level": 2}, {"id": "b6c2d1", "label": "Firewalls", "color": "#ff69b4", "icon": "\ud83d\udd25", "size": 12, "level": 3}, {"id": "b6c2d2", "label": "Encryption", "color": "#ff69b4", "icon": "\ud83d\udd12", "size": 12, "level": 3}, {"id": "b6c3", "label": "Cryptography", "color": "#e91e63", "icon": "\ud83d\udd11", "size": 14, "level": 2}, {"id": "b6c3d1", "label": "Hash Functions", "color": "#ff69b4", "icon": "\ud83d\udcdd", "size": 12, "level": 3}, {"id": "b6c3d2", "label": "Digital Signatures", "color": "#ff69b4", "icon": "\ud83d\udcdd", "size": 12, "level": 3}, {"id": "b7", "label": "Internet of Things", "color": "#2196f3", "icon": "\ud83d\udcf1", "size": 21, "level": 1}, {"id": "b7c1", "label": "Device Management", "color": "#42a5f5", "icon": "\ud83d\udcc8", "size": 14, "level": 2}, {"id": "b7c1d1", "label": "Sensor Networks", "color": "#64b5f6", "icon": "\ud83c\udf10", "size": 12, "level": 3}, {"id": "b7c1d2", "label": "Actuator Control", "color": "#64b5f6", "icon": "\ud83d\udd29", "size": 12, "level": 3}, {"id": "b7c2", "label": "Data Processing", "color": "#42a5f5", "icon": "\ud83d\udcca", "size": 14, "level": 2}, {"id": "b7c2d1", "label": "Streaming Analytics", "color": "#64b5f6", "icon": "\ud83d\udcc8", "size": 12, "level": 3}, {"id": "b7c2d2", "label": "Batch Processing", "color": "#64b5f6", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b7c3", "label": "Security", "color": "#42a5f5", "icon": "\ud83d\udd12", "size": 14, "level": 2}, {"id": "b7c3d1", "label": "Authentication", "color": "#64b5f6", "icon": "\ud83d\udc65", "size": 12, "level": 3}, {"id": "b7c3d2", "label": "Authorization", "color": "#64b5f6", "icon": "\ud83d\udd11", "size": 12, "level": 3}];
+const LINKS = [{"source": "root", "target": "b1", "color": "#8e44ad"}, {"source": "b1", "target": "b1c1", "color": "#c7b8ea"}, {"source": "b1c1", "target": "b1c1d1", "color": "#d2c4f7"}, {"source": "b1c1", "target": "b1c1d2", "color": "#d2c4f7"}, {"source": "b1c1", "target": "b1c1d3", "color": "#d2c4f7"}, {"source": "b1", "target": "b1c2", "color": "#c7b8ea"}, {"source": "b1c2", "target": "b1c2d1", "color": "#d2c4f7"}, {"source": "b1c2", "target": "b1c2d2", "color": "#d2c4f7"}, {"source": "b1", "target": "b1c3", "color": "#c7b8ea"}, {"source": "b1c3", "target": "b1c3d1", "color": "#d2c4f7"}, {"source": "b1c3", "target": "b1c3d2", "color": "#d2c4f7"}, {"source": "root", "target": "b2", "color": "#4caf50"}, {"source": "b2", "target": "b2c1", "color": "#8bc34a"}, {"source": "b2c1", "target": "b2c1d1", "color": "#a6d860"}, {"source": "b2c1", "target": "b2c1d2", "color": "#a6d860"}, {"source": "b2", "target": "b2c2", "color": "#8bc34a"}, {"source": "b2c2", "target": "b2c2d1", "color": "#a6d860"}, {"source": "b2c2", "target": "b2c2d2", "color": "#a6d860"}, {"source": "b2", "target": "b2c3", "color": "#8bc34a"}, {"source": "b2c3", "target": "b2c3d1", "color": "#a6d860"}, {"source": "b2c3", "target": "b2c3d2", "color": "#a6d860"}, {"source": "b2", "target": "b2c4", "color": "#8bc34a"}, {"source": "b2c4", "target": "b2c4d1", "color": "#a6d860"}, {"source": "b2c4", "target": "b2c4d2", "color": "#a6d860"}, {"source": "root", "target": "b3", "color": "#03a9f4"}, {"source": "b3", "target": "b3c1", "color": "#64b5f6"}, {"source": "b3c1", "target": "b3c1d1", "color": "#87ceeb"}, {"source": "b3c1", "target": "b3c1d2", "color": "#87ceeb"}, {"source": "b3", "target": "b3c2", "color": "#64b5f6"}, {"source": "b3c2", "target": "b3c2d1", "color": "#87ceeb"}, {"source": "b3c2", "target": "b3c2d2", "color": "#87ceeb"}, {"source": "b3", "target": "b3c3", "color": "#64b5f6"}, {"source": "b3c3", "target": "b3c3d1", "color": "#87ceeb"}, {"source": "b3c3", "target": "b3c3d2", "color": "#87ceeb"}, {"source": "root", "target": "b4", "color": "#ff9800"}, {"source": "b4", "target": "b4c1", "color": "#ffc107"}, {"source": "b4c1", "target": "b4c1d1", "color": "#ffd280"}, {"source": "b4c1", "target": "b4c1d2", "color": "#ffd280"}, {"source": "b4", "target": "b4c2", "color": "#ffc107"}, {"source": "b4c2", "target": "b4c2d1", "color": "#ffd280"}, {"source": "b4c2", "target": "b4c2d2", "color": "#ffd280"}, {"source": "b4", "target": "b4c3", "color": "#ffc107"}, {"source": "b4c3", "target": "b4c3d1", "color": "#ffd280"}, {"source": "b4c3", "target": "b4c3d2", "color": "#ffd280"}, {"source": "root", "target": "b5", "color": "#9c27b0"}, {"source": "b5", "target": "b5c1", "color": "#ba68c8"}, {"source": "b5c1", "target": "b5c1d1", "color": "#d7bde2"}, {"source": "b5c1", "target": "b5c1d2", "color": "#d7bde2"}, {"source": "b5", "target": "b5c2", "color": "#ba68c8"}, {"source": "b5c2", "target": "b5c2d1", "color": "#d7bde2"}, {"source": "b5c2", "target": "b5c2d2", "color": "#d7bde2"}, {"source": "b5", "target": "b5c3", "color": "#ba68c8"}, {"source": "b5c3", "target": "b5c3d1", "color": "#d7bde2"}, {"source": "b5c3", "target": "b5c3d2", "color": "#d7bde2"}, {"source": "root", "target": "b6", "color": "#f44336"}, {"source": "b6", "target": "b6c1", "color": "#e91e63"}, {"source": "b6c1", "target": "b6c1d1", "color": "#ff69b4"}, {"source": "b6c1", "target": "b6c1d2", "color": "#ff69b4"}, {"source": "b6", "target": "b6c2", "color": "#e91e63"}, {"source": "b6c2", "target": "b6c2d1", "color": "#ff69b4"}, {"source": "b6c2", "target": "b6c2d2", "color": "#ff69b4"}, {"source": "b6", "target": "b6c3", "color": "#e91e63"}, {"source": "b6c3", "target": "b6c3d1", "color": "#ff69b4"}, {"source": "b6c3", "target": "b6c3d2", "color": "#ff69b4"}, {"source": "root", "target": "b7", "color": "#2196f3"}, {"source": "b7", "target": "b7c1", "color": "#42a5f5"}, {"source": "b7c1", "target": "b7c1d1", "color": "#64b5f6"}, {"source": "b7c1", "target": "b7c1d2", "color": "#64b5f6"}, {"source": "b7", "target": "b7c2", "color": "#42a5f5"}, {"source": "b7c2", "target": "b7c2d1", "color": "#64b5f6"}, {"source": "b7c2", "target": "b7c2d2", "color": "#64b5f6"}, {"source": "b7", "target": "b7c3", "color": "#42a5f5"}, {"source": "b7c3", "target": "b7c3d1", "color": "#64b5f6"}, {"source": "b7c3", "target": "b7c3d2", "color": "#64b5f6"}];
+
+const svg = d3.select("#svg");
+const width = window.innerWidth, height = window.innerHeight - 56;
+let showLabels = true;
+
+const g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => g.attr("transform", e.transform));
+svg.call(zoom);
+
+const sim = d3.forceSimulation(NODES)
+  .force("link", d3.forceLink(LINKS).id(d => d.id).distance(d => 80 + (3 - (d.source.level||0)) * 30).strength(0.9))
+  .force("charge", d3.forceManyBody().strength(d => -300 - d.size * 8))
+  .force("center", d3.forceCenter(width/2, (height+56)/2))
+  .force("collision", d3.forceCollide(d => d.size + 18))
+  .force("radial", d3.forceRadial(d => d.level * 160, width/2, (height+56)/2).strength(d => d.level===0 ? 0 : 0.3));
+
+const linkSel = g.append("g").selectAll("line")
+  .data(LINKS).join("line")
+  .attr("class","link")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => Math.max(1, 4 - (d.source.level||0)));
+
+const nodeSel = g.append("g").selectAll(".node")
+  .data(NODES).join("g").attr("class","node")
+  .call(d3.drag()
+    .on("start", (e,d) => { if(!e.active) sim.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+    .on("drag",  (e,d) => { d.fx=e.x; d.fy=e.y; })
+    .on("end",   (e,d) => { if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; })
+  )
+  .on("mouseover", (e,d) => {
+    const tip = document.getElementById("tooltip");
+    tip.innerHTML = `<strong style="color:${d.color}">${d.icon} ${d.label}</strong><br><small>Level ${d.level} · Click to highlight</small>`;
+    tip.style.opacity=1; tip.style.left=e.clientX+12+"px"; tip.style.top=e.clientY-40+"px";
+  })
+  .on("mouseout", () => { document.getElementById("tooltip").style.opacity=0; })
+  .on("click", (e,d) => { highlightNode(d); });
+
+nodeSel.append("circle")
+  .attr("r", d => d.size)
+  .attr("fill", d => d.color + "22")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => d.level===0 ? 3 : 1.5);
+
+nodeSel.append("text").attr("class","icon").attr("text-anchor","middle").attr("dy","-0.2em")
+  .attr("fill","white").attr("font-size", d => d.size * 0.8)
+  .text(d => d.icon);
+
+const labelSel = nodeSel.append("text")
+  .attr("text-anchor","middle").attr("dy", d => d.size + 14)
+  .attr("fill", d => d.color).attr("font-size", d => Math.max(9, 8 + d.size*0.25))
+  .attr("font-weight", d => d.level <= 1 ? "700" : "400")
+  .text(d => d.label);
+
+sim.on("tick", () => {
+  linkSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+  nodeSel.attr("transform", d => `translate(${d.x},${d.y})`);
+});
+
+function highlightNode(d) {
+  const connected = new Set([d.id]);
+  LINKS.forEach(l => { if(l.source.id===d.id||l.target.id===d.id) { connected.add(l.source.id); connected.add(l.target.id); } });
+  nodeSel.classed("dimmed", n => !connected.has(n.id));
+  nodeSel.classed("highlighted", n => n.id===d.id);
+  nodeSel.select("circle").attr("stroke-width", n => connected.has(n.id) ? (n.id===d.id?4:2) : 1);
+  setTimeout(() => { nodeSel.classed("dimmed",false).classed("highlighted",false); nodeSel.select("circle").attr("stroke-width",n=>n.level===0?3:1.5); }, 3000);
+}
+
+document.getElementById("search").addEventListener("input", function() {
+  const q = this.value.toLowerCase().trim();
+  if(!q) { nodeSel.classed("dimmed",false); return; }
+  nodeSel.classed("dimmed", d => !d.label.toLowerCase().includes(q));
+});
+
+function resetZoom() { svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(0,0).scale(1)); }
+function toggleLabels() { showLabels=!showLabels; labelSel.attr("visibility",showLabels?"visible":"hidden"); }
+function downloadSVG() {
+  const svgEl = document.getElementById("svg");
+  const blob = new Blob([svgEl.outerHTML],{type:"image/svg+xml"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mindmap.svg"; a.click();
+}
+window.addEventListener("resize", () => { sim.force("center",d3.forceCenter(window.innerWidth/2,(window.innerHeight-56)/2)); sim.alpha(0.3).restart(); });
+</script></body></html>

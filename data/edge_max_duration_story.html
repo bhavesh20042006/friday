@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Storyboard: Realms of Eternity</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030608;color:#c8d8ff;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,#0a0e1a 0%,#080d18 60%,#0f1424 100%);padding:60px 40px;text-align:center;border-bottom:1px solid #1a2a4a;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#3498db15,transparent 70%)}
+.hero h1{font-size:3rem;font-weight:900;background:linear-gradient(90deg,#3498db,#e74c3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.hero .logline{color:#82b4ff;max-width:700px;margin:16px auto;line-height:1.7;font-size:1.05rem;position:relative}
+.meta-strip{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;position:relative}
+.mbadge{background:#0d1829;border:1px solid #1a2a4a;border-radius:20px;padding:6px 18px;font-size:0.8rem;color:#82b4ff}
+.tabs{display:flex;background:#050810;border-bottom:1px solid #1a2a4a;padding:0 40px}
+.tab{padding:16px 24px;cursor:pointer;font-size:0.9rem;color:#6080aa;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active,.tab:hover{color:#3498db;border-bottom-color:#3498db}
+.panel{display:none;padding:40px} .panel.active{display:block}
+.scenes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px}
+.scene-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}
+.scene-card:hover{transform:translateY(-3px);border-color:#3498db40}
+.scene-top{padding:20px;display:flex;gap:16px;align-items:flex-start}
+.frame-art{width:120px;flex-shrink:0;background:#0a0e1a;border:1px solid #1a2a4a;border-radius:8px;padding:10px;text-align:center;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.frame-ratio{font-size:0.65rem;color:#4a5a7a}
+.frame-shot{font-size:0.85rem;font-weight:700}
+.frame-loc{font-size:0.62rem;color:#5a6a8a;margin-top:2px}
+.scene-info{flex:1;min-width:0}
+.scene-badge{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snum{background:#0d1829;color:#82b4ff;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sbadge{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sdur{font-size:0.72rem;color:#5a6a8a;margin-left:auto}
+.cam,.light{font-size:0.78rem;color:#6080aa;margin-bottom:4px}
+.action-desc{font-size:0.85rem;line-height:1.55;color:#b0c8f0;margin:8px 0}
+.dialogue-block{background:#0d1829;border-left:3px solid #ffd166;padding:8px 12px;border-radius:4px;font-size:0.8rem;color:#ffd166;margin:6px 0;font-style:italic}
+.sfx{font-size:0.75rem;color:#5a7a60;margin-top:4px}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.char-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;padding:20px}
+.char-name-big{font-size:1.1rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.char-role{font-size:0.78rem;color:#82b4ff;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.char-desc{font-size:0.83rem;color:#8090b0;line-height:1.5}
+.palette-row{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+.swatch{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:#8090b0}
+.color-box{width:36px;height:36px;border-radius:8px;border:1px solid #2a3a5a}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:20px 0}
+.prod-item{background:#080d18;border:1px solid #1a2a4a;border-radius:10px;padding:16px}
+.prod-val{font-size:1.2rem;font-weight:700;color:#3498db;margin-bottom:4px}
+.prod-key{font-size:0.75rem;color:#5a6a8a;text-transform:uppercase;letter-spacing:.05em}
+.screenplay{font-family:'Courier Prime',monospace;background:#080810;border:1px solid #1a2a4a;border-radius:12px;padding:40px;max-width:700px;margin:0 auto}
+.slug{text-transform:uppercase;font-weight:700;font-size:0.9rem;margin:20px 0 8px;color:#3498db}
+.action-para{font-size:0.88rem;line-height:1.7;color:#b0c0e0;margin-bottom:12px;white-space:pre-wrap}
+.dialogue-para{text-align:center;margin:16px auto;max-width:350px;font-size:0.88rem;color:#ffd166}
+.char-name{display:block;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.section-title{font-size:1.2rem;font-weight:700;color:#82b4ff;margin-bottom:20px;border-bottom:1px solid #1a2a4a;padding-bottom:10px}
+</style></head><body>
+<div class="hero">
+  <h1>🎬 Realms of Eternity</h1>
+  <p class="logline">In a world where ancient magic has awakened, a young warrior must unite the realms against an darkness that threatens to consume everything.</p>
+  <div class="meta-strip">
+    <span class="mbadge">🎭 Fantasy</span>
+    <span class="mbadge">⏱ 45 min</span>
+    <span class="mbadge">🎞 40 scenes</span>
+    <span class="mbadge">🎙 3 characters</span>
+    <span class="mbadge">⏳ ~1785s total</span>
+    <span class="mbadge">📅 May 26, 2026</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('storyboard',this)">🎞 Storyboard</div>
+  <div class="tab" onclick="showTab('screenplay',this)">📄 Screenplay</div>
+  <div class="tab" onclick="showTab('production',this)">🎬 Production</div>
+  <div class="tab" onclick="showTab('characters',this)">👥 Characters</div>
+</div>
+<div id="storyboard" class="panel active"><div class="scenes-grid"><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. ELDRAADOR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#1</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera pans over the rolling hills and lush forests of Eldrador, showing Eira riding her horse towards the camera.</p>
+      
+      <p class="sfx">🎵 Orchestral music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR CASTLE - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#2</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira dismounts her horse and enters the castle, where she is greeted by Thorne.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;Eira, we have received a message from the realm of Malakar. They are threatening to invade us.&#x27;</em></div>
+      <p class="sfx">🎵 Castle ambiance</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. MALAKAR THRONE ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#3</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his face twisted in anger and ambition, as he addresses his minions.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;We will show no mercy to the people of Eldrador. We will conquer them and rule with an iron fist.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#4</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The armies of Eldrador and Malakar clash in a fierce battle, with Eira and Arin facing off against each other.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#ffd16640">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ffd166">POV</div>
+      <div class="frame-loc">INT. ELDRAADOR LIBRARY - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#5</span>
+        <span class="sbadge" style="background:#ffd16620;color:#ffd166;border:1px solid #ffd16650">POV</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Steadicam</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira searches through ancient tomes, looking for information about her past and the magical abilities she possesses.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;What am I? Why do I have these powers?&#x27;</em></div>
+      <p class="sfx">🎵 Page turning sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#6</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#7</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">EXT. ELDRAADOR FOREST - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#8</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Macro</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</p>
+      
+      <p class="sfx">🎵 Forest sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. ARIN&#x27;S LAIR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#9</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#10</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 90s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR THRONE ROOM - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#11</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is crowned the new queen of Eldrador, and the realms celebrate their victory over Malakar.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;We have won the war, but we must continue to fight for peace and unity.&#x27;</em></div>
+      <p class="sfx">🎵 Celebratory music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. ELDRAADOR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#12</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera pans out, showing the realms at peace, as Eira rides off into the distance, ready for her next adventure.</p>
+      
+      <p class="sfx">🎵 Orchestral music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#13</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne is shown, a hint of a smile on his face, as he looks at an ancient tome.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;The story of Eira Shadowglow is far from over. The realms will always need heroes like her.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#14</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory, as the screen fades to black.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#ffd16640">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ffd166">POV</div>
+      <div class="frame-loc">INT. ELDRAADOR LIBRARY - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#15</span>
+        <span class="sbadge" style="background:#ffd16620;color:#ffd166;border:1px solid #ffd16650">POV</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Steadicam</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is shown, searching through ancient tomes, as the camera zooms in on a specific page.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;What secrets lie within these pages?&#x27;</em></div>
+      <p class="sfx">🎵 Page turning sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#16</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The armies of Eldrador and Malakar clash in a fierce battle, with Eira and Arin facing off against each other.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. ARIN&#x27;S LAIR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#17</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">EXT. ELDRAADOR FOREST - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#18</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Macro</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</p>
+      
+      <p class="sfx">🎵 Forest sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#19</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#20</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR CASTLE - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#21</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27;</em></div>
+      <p class="sfx">🎵 Castle ambiance</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#22</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 90s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. ARIN&#x27;S LAIR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#23</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">EXT. ELDRAADOR FOREST - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#24</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Macro</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</p>
+      
+      <p class="sfx">🎵 Forest sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#25</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#26</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR CASTLE - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#27</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27;</em></div>
+      <p class="sfx">🎵 Castle ambiance</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#28</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 90s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. ARIN&#x27;S LAIR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#29</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">EXT. ELDRAADOR FOREST - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#30</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Macro</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</p>
+      
+      <p class="sfx">🎵 Forest sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#31</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#32</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR CASTLE - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#33</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27;</em></div>
+      <p class="sfx">🎵 Castle ambiance</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. BATTLEFIELD - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#34</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 90s</span>
+      </div>
+      <p class="cam">📷 Crane</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</p>
+      
+      <p class="sfx">🎵 Battle sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#e74c3c22,#e74c3c08)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. ARIN&#x27;S LAIR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#35</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Handheld</p>
+      <p class="light">💡 Low-key</p>
+      <p class="action-desc">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</p>
+      <div class="dialogue-block">💬 <em>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27;</em></div>
+      <p class="sfx">🎵 Ominous music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#ff990022,#ff990008)">
+    <div class="frame-art" style="border-color:#c77dff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#c77dff">INSERT</div>
+      <div class="frame-loc">EXT. ELDRAADOR FOREST - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#36</span>
+        <span class="sbadge" style="background:#c77dff20;color:#c77dff;border:1px solid #c77dff50">INSERT</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Macro</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</p>
+      
+      <p class="sfx">🎵 Forest sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#37</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 60s</span>
+      </div>
+      <p class="cam">📷 Dolly</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</p>
+      <div class="dialogue-block">💬 <em>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27;</em></div>
+      <p class="sfx">🎵 Mystical music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#6495ed22,#6495ed08)">
+    <div class="frame-art" style="border-color:#06d6a040">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#06d6a0">DRONE</div>
+      <div class="frame-loc">EXT. MALAKAR MOUNTAINS - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#38</span>
+        <span class="sbadge" style="background:#06d6a020;color:#06d6a0;border:1px solid #06d6a050">DRONE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Aerial</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</p>
+      
+      <p class="sfx">🎵 Wind sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ELDRAADOR CASTLE - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#39</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 45s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Softbox</p>
+      <p class="action-desc">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</p>
+      <div class="dialogue-block">💬 <em>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27;</em></div>
+      <p class="sfx">🎵 Castle ambiance</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#87ceeb22,#87ceeb08)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. ELDRAADOR - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#40</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 30s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Natural</p>
+      <p class="action-desc">The camera pans out, showing the realms at peace, as Eira rides off into the distance, ready for her next adventure.</p>
+      
+      <p class="sfx">🎵 Orchestral music</p>
+    </div>
+  </div>
+</div></div></div>
+<div id="screenplay" class="panel"><div class="screenplay"><div class="slug">EXT. ELDRAADOR - DAY</div>
+<div class="action-para">The camera pans over the rolling hills and lush forests of Eldrador, showing Eira riding her horse towards the camera.</div>
+<div class="slug">INT. ELDRAADOR CASTLE - DAY</div>
+<div class="action-para">Eira dismounts her horse and enters the castle, where she is greeted by Thorne.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;Eira, we have received a message from the realm of Malakar. They are threatening to invade us.&#x27; </div><div class="slug">INT. MALAKAR THRONE ROOM - DAY</div>
+<div class="action-para">Arin is shown, his face twisted in anger and ambition, as he addresses his minions.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;We will show no mercy to the people of Eldrador. We will conquer them and rule with an iron fist.&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The armies of Eldrador and Malakar clash in a fierce battle, with Eira and Arin facing off against each other.</div>
+<div class="slug">INT. ELDRAADOR LIBRARY - DAY</div>
+<div class="action-para">Eira searches through ancient tomes, looking for information about her past and the magical abilities she possesses.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;What am I? Why do I have these powers?&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27; </div><div class="slug">EXT. ELDRAADOR FOREST - DAY</div>
+<div class="action-para">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</div>
+<div class="slug">INT. ARIN&#x27;S LAIR - DAY</div>
+<div class="action-para">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</div>
+<div class="slug">INT. ELDRAADOR THRONE ROOM - DAY</div>
+<div class="action-para">Eira is crowned the new queen of Eldrador, and the realms celebrate their victory over Malakar.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;We have won the war, but we must continue to fight for peace and unity.&#x27; </div><div class="slug">EXT. ELDRAADOR - DAY</div>
+<div class="action-para">The camera pans out, showing the realms at peace, as Eira rides off into the distance, ready for her next adventure.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne is shown, a hint of a smile on his face, as he looks at an ancient tome.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;The story of Eira Shadowglow is far from over. The realms will always need heroes like her.&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory, as the screen fades to black.</div>
+<div class="slug">INT. ELDRAADOR LIBRARY - DAY</div>
+<div class="action-para">Eira is shown, searching through ancient tomes, as the camera zooms in on a specific page.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;What secrets lie within these pages?&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The armies of Eldrador and Malakar clash in a fierce battle, with Eira and Arin facing off against each other.</div>
+<div class="slug">INT. ARIN&#x27;S LAIR - DAY</div>
+<div class="action-para">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27; </div><div class="slug">EXT. ELDRAADOR FOREST - DAY</div>
+<div class="action-para">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</div>
+<div class="slug">INT. ELDRAADOR CASTLE - DAY</div>
+<div class="action-para">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</div>
+<div class="slug">INT. ARIN&#x27;S LAIR - DAY</div>
+<div class="action-para">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27; </div><div class="slug">EXT. ELDRAADOR FOREST - DAY</div>
+<div class="action-para">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</div>
+<div class="slug">INT. ELDRAADOR CASTLE - DAY</div>
+<div class="action-para">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</div>
+<div class="slug">INT. ARIN&#x27;S LAIR - DAY</div>
+<div class="action-para">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27; </div><div class="slug">EXT. ELDRAADOR FOREST - DAY</div>
+<div class="action-para">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</div>
+<div class="slug">INT. ELDRAADOR CASTLE - DAY</div>
+<div class="action-para">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27; </div><div class="slug">EXT. BATTLEFIELD - DAY</div>
+<div class="action-para">The final battle between the armies of Eldrador and Malakar, with Eira and Arin facing off in an epic duel.</div>
+<div class="slug">INT. ARIN&#x27;S LAIR - DAY</div>
+<div class="action-para">Arin is shown, his eyes glowing with dark energy, as he summons a powerful demon to do his bidding.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Arin: &#x27;You will do my bidding, and together we will conquer all the realms.&#x27; </div><div class="slug">EXT. ELDRAADOR FOREST - DAY</div>
+<div class="action-para">A close-up shot of a magical artifact, a crystal that glows with an otherworldly energy.</div>
+<div class="slug">INT. THORNE&#x27;S CHAMBERS - DAY</div>
+<div class="action-para">Thorne reveals to Eira that she is the last living heir of an ancient bloodline, and that her powers are the key to saving the realms.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Thorne: &#x27;You are the chosen one, Eira. You have the power to save us all.&#x27; </div><div class="slug">EXT. MALAKAR MOUNTAINS - DAY</div>
+<div class="action-para">The camera soars over the mountains, showing the vast expanse of Malakar&#x27;s territory.</div>
+<div class="slug">INT. ELDRAADOR CASTLE - DAY</div>
+<div class="action-para">Eira is shown, standing in the throne room, as the camera pans out to reveal the castle&#x27;s grandeur.</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>Eira: &#x27;I will not let the realms fall. I will fight to protect them.&#x27; </div><div class="slug">EXT. ELDRAADOR - DAY</div>
+<div class="action-para">The camera pans out, showing the realms at peace, as Eira rides off into the distance, ready for her next adventure.</div>
+</div></div>
+<div id="production" class="panel">
+  <div class="section-title">🎨 Color Palette — Epic Fantasy</div>
+  <div class="palette-row"><div class="swatch"><div class="color-box" style="background:#3498db"></div><span>primary: #3498db</span></div><div class="swatch"><div class="color-box" style="background:#f1c40f"></div><span>secondary: #f1c40f</span></div><div class="swatch"><div class="color-box" style="background:#e74c3c"></div><span>accent: #e74c3c</span></div></div>
+  <div class="section-title">⚙️ Technical Specs</div>
+  <div class="prod-grid">
+    <div class="prod-item"><div class="prod-val">16:9</div><div class="prod-key">Aspect Ratio</div></div>
+    <div class="prod-item"><div class="prod-val">24 fps</div><div class="prod-key">Frame Rate</div></div>
+    <div class="prod-item"><div class="prod-val">Cinematic</div><div class="prod-key">Color Grade</div></div>
+    <div class="prod-item"><div class="prod-val">Anamorphic</div><div class="prod-key">Lens</div></div>
+    <div class="prod-item"><div class="prod-val">60</div><div class="prod-key">Est. Shoot Days</div></div>
+    <div class="prod-item"><div class="prod-val">40</div><div class="prod-key">Total Scenes</div></div>
+  </div>
+</div>
+<div id="characters" class="panel">
+  <div class="section-title">👥 Character Sheet</div>
+  <div class="char-grid"><div class="char-card"><div class="char-name-big">Eira Shadowglow</div><div class="char-role">Protagonist</div><p class="char-desc">A skilled and fearless warrior from the realm of Eldrador, driven by a desire to protect her people and uncover the trut</p></div><div class="char-card"><div class="char-name-big">Arin the Unyielding</div><div class="char-role">Antagonist</div><p class="char-desc">A powerful sorcerer from the realm of Malakar, who seeks to dominate all the realms and rule with an iron fist.</p></div><div class="char-card"><div class="char-name-big">Thorne Blackwood</div><div class="char-role">Mentor</div><p class="char-desc">A wise and experienced wizard from the realm of Eldrador, who guides Eira on her quest and helps her master her magical </p></div></div>
+</div>
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body></html>

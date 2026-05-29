@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stark Industries HUD Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #1a1d23;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .panel {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .panel:hover {
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+        .panel-header {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .panel-data {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .panel-chart {
+            width: 100%;
+            height: 100px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #0097a7, #00bcd4);
+        }
+        .panel-chart:hover {
+            background: linear-gradient(90deg, #00bcd4, #0097a7);
+        }
+        .system-metrics {
+            grid-column: 1 / 4;
+        }
+        .system-metrics .panel-header {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .system-metrics .panel-data {
+            font-size: 36px;
+            font-weight: 700;
+        }
+        .ram-load {
+            background: linear-gradient(90deg, #0097a7, #00bcd4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cpu-load {
+            background: linear-gradient(90deg, #00bcd4, #0097a7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .neural-synapse-load {
+            background: linear-gradient(90deg, #0097a7, #00bcd4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel system-metrics">
+            <div class="panel-header">System Metrics</div>
+            <div class="panel-data">92.43%</div>
+            <div class="panel-chart"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">RAM Load</div>
+            <div class="panel-data ram-load">85.21%</div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">CPU Load</div>
+            <div class="panel-data cpu-load">78.56%</div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">Neural Synapse Load</div>
+            <div class="panel-data neural-synapse-load">92.12%</div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">System Temperature</div>
+            <div class="panel-data">45.67°C</div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">Power Consumption</div>
+            <div class="panel-data">1200W</div>
+        </div>
+    </div>
+    <script>
+        const panels = document.querySelectorAll('.panel');
+        panels.forEach((panel) => {
+            panel.addEventListener('mouseover', () => {
+                panel.style.transform = 'scale(1.05)';
+                panel.style.boxShadow = '0 0 20px rgba(0, 0, 0, 0.4)';
+            });
+            panel.addEventListener('mouseout', () => {
+                panel.style.transform = 'scale(1)';
+                panel.style.boxShadow = '0 0 10px rgba(0, 0, 0, 0.2)';
+            });
+        });
+        const systemMetricsPanel = document.querySelector('.system-metrics');
+        systemMetricsPanel.addEventListener('click', () => {
+            const panelData = systemMetricsPanel.querySelector('.panel-data');
+            const currentValue = parseFloat(panelData.textContent.slice(0, -1));
+            const newValue = currentValue + 1;
+            panelData.textContent = `${newValue}%`;
+        });
+    </script>
+</body>
+</html>

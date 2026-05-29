@@ -1,0 +1,17 @@
+[Unit]
+Description=FRIDAY Autonomous AI Assistant
+After=network.target
+
+[Service]
+Type=simple
+User=root
+# Change WorkingDirectory to where you cloned FRIDAY on your VPS (e.g., /root/friday or /home/ubuntu/friday)
+WorkingDirectory=/root/friday
+# Path to the virtual environment python
+ExecStart=/root/friday/venv/bin/python -m friday dashboard --port 5000 --host 0.0.0.0
+Restart=always
+RestartSec=10
+Environment="PATH=/root/friday/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<title>Mind Map — Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050810;overflow:hidden;font-family:'Inter',sans-serif}
+#header{position:fixed;top:0;left:0;right:0;z-index:100;background:#080d18ee;backdrop-filter:blur(12px);border-bottom:1px solid #1a2a4a;padding:12px 24px;display:flex;align-items:center;gap:16px}
+#title{font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#00d4ff,#82aaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#search{background:#0d1829;border:1px solid #1a2a4a;border-radius:8px;padding:7px 14px;color:#c8d8ff;font-size:0.85rem;width:240px;outline:none;transition:border .2s}
+#search:focus{border-color:#00d4ff}
+#search::placeholder{color:#4a5a7a}
+.ctrl-btn{background:#0d1829;border:1px solid #1a2a4a;color:#82b4ff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:0.82rem;transition:all .2s;white-space:nowrap}
+.ctrl-btn:hover{border-color:#00d4ff;color:#00d4ff}
+#stats{color:#5070a0;font-size:0.78rem;margin-left:auto}
+#canvas{width:100vw;height:100vh;padding-top:56px}
+svg{width:100%;height:100%}
+.node circle{cursor:pointer;transition:r .2s}
+.node text{font-family:'Inter',sans-serif;pointer-events:none;user-select:none}
+.node .icon{font-size:12px}
+.link{fill:none;stroke-opacity:0.5}
+.highlighted circle{stroke-width:4px!important}
+.dimmed{opacity:0.15}
+#tooltip{position:fixed;background:#0d1829ee;border:1px solid #1a2a4a;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#c8d8ff;pointer-events:none;opacity:0;transition:opacity .2s;max-width:220px;backdrop-filter:blur(8px)}
+#legend{position:fixed;bottom:20px;left:20px;background:#080d18cc;border:1px solid #1a2a4a;border-radius:10px;padding:14px;backdrop-filter:blur(8px)}
+#legend h4{font-size:0.75rem;color:#5070a0;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:0.77rem;color:#8090b0;margin:3px 0}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+</style></head><body>
+<div id="header">
+  <span id="title">🧠 Test</span>
+  <input id="search" type="text" placeholder="🔍 Search nodes…">
+  <button class="ctrl-btn" onclick="resetZoom()">⟳ Reset</button>
+  <button class="ctrl-btn" onclick="toggleLabels()">🏷 Labels</button>
+  <button class="ctrl-btn" onclick="downloadSVG()">💾 Export SVG</button>
+  <span id="stats">62 nodes · 7 branches · Drag to reposition</span>
+</div>
+<div id="canvas"><svg id="svg"></svg></div>
+<div id="tooltip"></div>
+<div id="legend">
+  <h4>Legend</h4>
+  <div class="legend-item"><div class="legend-dot" style="background:#00d4ff;width:18px;height:18px"></div>Central Topic</div>
+  <div class="legend-item"><div class="legend-dot" style="width:14px;height:14px;background:#82aaff"></div>Main Branch</div>
+  <div class="legend-item"><div class="legend-dot" style="width:10px;height:10px;background:#a0b8d0"></div>Sub-concept</div>
+  <div class="legend-item"><div class="legend-dot" style="width:7px;height:7px;background:#6080a0"></div>Detail</div>
+</div>
+<script>
+const NODES = [{"id": "root", "label": "Test", "color": "#00d4ff", "icon": "\ud83e\udde0", "size": 40, "level": 0}, {"id": "b1", "label": "Science Lab", "color": "#8e44ad", "icon": "\ud83d\udd2c", "size": 21, "level": 1}, {"id": "b1c1", "label": "Biology Test", "color": "#9c5fc9", "icon": "\ud83c\udf3f", "size": 14, "level": 2}, {"id": "b1c1d1", "label": "Cell Study", "color": "#a87cc5", "icon": "\ud83e\uddec", "size": 12, "level": 3}, {"id": "b1c1d2", "label": "DNA Research", "color": "#a87cc5", "icon": "\ud83e\uddec", "size": 12, "level": 3}, {"id": "b1c1d3", "label": "Genetics", "color": "#a87cc5", "icon": "\ud83e\uddec", "size": 12, "level": 3}, {"id": "b1c2", "label": "Chemistry", "color": "#9c5fc9", "icon": "\u2697\ufe0f", "size": 14, "level": 2}, {"id": "b1c2d1", "label": "Atomic Bond", "color": "#a87cc5", "icon": "\u2696\ufe0f", "size": 12, "level": 3}, {"id": "b1c2d2", "label": "Molecular", "color": "#a87cc5", "icon": "\u2697\ufe0f", "size": 12, "level": 3}, {"id": "b1c3", "label": "Physics", "color": "#9c5fc9", "icon": "\u26a1\ufe0f", "size": 14, "level": 2}, {"id": "b1c3d1", "label": "Energy", "color": "#a87cc5", "icon": "\u26a1\ufe0f", "size": 12, "level": 3}, {"id": "b1c3d2", "label": "Motion", "color": "#a87cc5", "icon": "\ud83d\ude80", "size": 12, "level": 3}, {"id": "b2", "label": "Math Problem", "color": "#1abc9c", "icon": "\ud83d\udcdd", "size": 21, "level": 1}, {"id": "b2c1", "label": "Algebra", "color": "#34d3ab", "icon": "\ud83d\udcca", "size": 14, "level": 2}, {"id": "b2c1d1", "label": "Equation", "color": "#45e9c2", "icon": "\ud83d\udcdd", "size": 12, "level": 3}, {"id": "b2c1d2", "label": "Formula", "color": "#45e9c2", "icon": "\ud83d\udcdd", "size": 12, "level": 3}, {"id": "b2c2", "label": "Geometry", "color": "#34d3ab", "icon": "\ud83d\udcd0", "size": 14, "level": 2}, {"id": "b2c2d1", "label": "Shape", "color": "#45e9c2", "icon": "\ud83d\udcd0", "size": 12, "level": 3}, {"id": "b2c2d2", "label": "Space", "color": "#45e9c2", "icon": "\ud83d\ude80", "size": 12, "level": 3}, {"id": "b2c3", "label": "Statistics", "color": "#34d3ab", "icon": "\ud83d\udcca", "size": 14, "level": 2}, {"id": "b2c3d1", "label": "Data", "color": "#45e9c2", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b3", "label": "Language Skill", "color": "#f7dc6f", "icon": "\ud83d\udcda", "size": 21, "level": 1}, {"id": "b3c1", "label": "Reading", "color": "#f2e2b5", "icon": "\ud83d\udcd6", "size": 14, "level": 2}, {"id": "b3c1d1", "label": "Comprehension", "color": "#f5e9c7", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b3c1d2", "label": "Vocabulary", "color": "#f5e9c7", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b3c2", "label": "Writing", "color": "#f2e2b5", "icon": "\ud83d\udcdd", "size": 14, "level": 2}, {"id": "b3c2d1", "label": "Essay", "color": "#f5e9c7", "icon": "\ud83d\udcdd", "size": 12, "level": 3}, {"id": "b3c2d2", "label": "Story", "color": "#f5e9c7", "icon": "\ud83d\udcda", "size": 12, "level": 3}, {"id": "b3c3", "label": "Listening", "color": "#f2e2b5", "icon": "\ud83c\udfa7", "size": 14, "level": 2}, {"id": "b3c3d1", "label": "Audio", "color": "#f5e9c7", "icon": "\ud83c\udfa7", "size": 12, "level": 3}, {"id": "b4", "label": "History Event", "color": "#e74c3c", "icon": "\ud83c\udfdb\ufe0f", "size": 21, "level": 1}, {"id": "b4c1", "label": "Ancient", "color": "#e67e73", "icon": "\ud83c\udfef", "size": 14, "level": 2}, {"id": "b4c1d1", "label": "Egypt", "color": "#e9a5a5", "icon": "\ud83c\udffa", "size": 12, "level": 3}, {"id": "b4c1d2", "label": "Rome", "color": "#e9a5a5", "icon": "\ud83c\udfef", "size": 12, "level": 3}, {"id": "b4c2", "label": "Medieval", "color": "#e67e73", "icon": "\ud83c\udff0", "size": 14, "level": 2}, {"id": "b4c2d1", "label": "Kingdom", "color": "#e9a5a5", "icon": "\ud83d\udc51", "size": 12, "level": 3}, {"id": "b4c3", "label": "Modern", "color": "#e67e73", "icon": "\ud83c\udf06", "size": 14, "level": 2}, {"id": "b4c3d1", "label": "War", "color": "#e9a5a5", "icon": "\u2694\ufe0f", "size": 12, "level": 3}, {"id": "b5", "label": "Computer Tech", "color": "#2ecc71", "icon": "\ud83d\udda5\ufe0f", "size": 21, "level": 1}, {"id": "b5c1", "label": "Programming", "color": "#34c759", "icon": "\ud83d\udcbb", "size": 14, "level": 2}, {"id": "b5c1d1", "label": "Code", "color": "#44d778", "icon": "\ud83d\udcbb", "size": 12, "level": 3}, {"id": "b5c1d2", "label": "Algorithm", "color": "#44d778", "icon": "\ud83e\udd16", "size": 12, "level": 3}, {"id": "b5c2", "label": "Networking", "color": "#34c759", "icon": "\ud83d\udce1", "size": 14, "level": 2}, {"id": "b5c2d1", "label": "Internet", "color": "#44d778", "icon": "\ud83c\udf10", "size": 12, "level": 3}, {"id": "b5c3", "label": "Database", "color": "#34c759", "icon": "\ud83d\udcbe", "size": 14, "level": 2}, {"id": "b5c3d1", "label": "Data", "color": "#44d778", "icon": "\ud83d\udcbe", "size": 12, "level": 3}, {"id": "b6", "label": "Art Project", "color": "#9b59b6", "icon": "\ud83c\udfa8", "size": 21, "level": 1}, {"id": "b6c1", "label": "Painting", "color": "#a75baa", "icon": "\ud83d\udd8c\ufe0f", "size": 14, "level": 2}, {"id": "b6c1d1", "label": "Color", "color": "#b37ea9", "icon": "\ud83c\udfa8", "size": 12, "level": 3}, {"id": "b6c1d2", "label": "Technique", "color": "#b37ea9", "icon": "\ud83d\udd8c\ufe0f", "size": 12, "level": 3}, {"id": "b6c2", "label": "Music", "color": "#a75baa", "icon": "\ud83c\udfb5", "size": 14, "level": 2}, {"id": "b6c2d1", "label": "Instrument", "color": "#b37ea9", "icon": "\ud83c\udfb8", "size": 12, "level": 3}, {"id": "b6c3", "label": "Dance", "color": "#a75baa", "icon": "\ud83d\udc83", "size": 14, "level": 2}, {"id": "b6c3d1", "label": "Style", "color": "#b37ea9", "icon": "\ud83d\udc83", "size": 12, "level": 3}, {"id": "b7", "label": "Sports Game", "color": "#16a085", "icon": "\ud83c\udfc8", "size": 21, "level": 1}, {"id": "b7c1", "label": "Football", "color": "#2ea99c", "icon": "\ud83c\udfc8", "size": 14, "level": 2}, {"id": "b7c1d1", "label": "Team", "color": "#3ab7b3", "icon": "\ud83d\udc65", "size": 12, "level": 3}, {"id": "b7c1d2", "label": "Tactic", "color": "#3ab7b3", "icon": "\ud83d\udcca", "size": 12, "level": 3}, {"id": "b7c2", "label": "Basketball", "color": "#2ea99c", "icon": "\ud83c\udfc0", "size": 14, "level": 2}, {"id": "b7c2d1", "label": "Player", "color": "#3ab7b3", "icon": "\ud83d\udc66", "size": 12, "level": 3}, {"id": "b7c3", "label": "Tennis", "color": "#2ea99c", "icon": "\ud83c\udfbe", "size": 14, "level": 2}, {"id": "b7c3d1", "label": "Serve", "color": "#3ab7b3", "icon": "\ud83c\udfbe", "size": 12, "level": 3}];
+const LINKS = [{"source": "root", "target": "b1", "color": "#8e44ad"}, {"source": "b1", "target": "b1c1", "color": "#9c5fc9"}, {"source": "b1c1", "target": "b1c1d1", "color": "#a87cc5"}, {"source": "b1c1", "target": "b1c1d2", "color": "#a87cc5"}, {"source": "b1c1", "target": "b1c1d3", "color": "#a87cc5"}, {"source": "b1", "target": "b1c2", "color": "#9c5fc9"}, {"source": "b1c2", "target": "b1c2d1", "color": "#a87cc5"}, {"source": "b1c2", "target": "b1c2d2", "color": "#a87cc5"}, {"source": "b1", "target": "b1c3", "color": "#9c5fc9"}, {"source": "b1c3", "target": "b1c3d1", "color": "#a87cc5"}, {"source": "b1c3", "target": "b1c3d2", "color": "#a87cc5"}, {"source": "root", "target": "b2", "color": "#1abc9c"}, {"source": "b2", "target": "b2c1", "color": "#34d3ab"}, {"source": "b2c1", "target": "b2c1d1", "color": "#45e9c2"}, {"source": "b2c1", "target": "b2c1d2", "color": "#45e9c2"}, {"source": "b2", "target": "b2c2", "color": "#34d3ab"}, {"source": "b2c2", "target": "b2c2d1", "color": "#45e9c2"}, {"source": "b2c2", "target": "b2c2d2", "color": "#45e9c2"}, {"source": "b2", "target": "b2c3", "color": "#34d3ab"}, {"source": "b2c3", "target": "b2c3d1", "color": "#45e9c2"}, {"source": "root", "target": "b3", "color": "#f7dc6f"}, {"source": "b3", "target": "b3c1", "color": "#f2e2b5"}, {"source": "b3c1", "target": "b3c1d1", "color": "#f5e9c7"}, {"source": "b3c1", "target": "b3c1d2", "color": "#f5e9c7"}, {"source": "b3", "target": "b3c2", "color": "#f2e2b5"}, {"source": "b3c2", "target": "b3c2d1", "color": "#f5e9c7"}, {"source": "b3c2", "target": "b3c2d2", "color": "#f5e9c7"}, {"source": "b3", "target": "b3c3", "color": "#f2e2b5"}, {"source": "b3c3", "target": "b3c3d1", "color": "#f5e9c7"}, {"source": "root", "target": "b4", "color": "#e74c3c"}, {"source": "b4", "target": "b4c1", "color": "#e67e73"}, {"source": "b4c1", "target": "b4c1d1", "color": "#e9a5a5"}, {"source": "b4c1", "target": "b4c1d2", "color": "#e9a5a5"}, {"source": "b4", "target": "b4c2", "color": "#e67e73"}, {"source": "b4c2", "target": "b4c2d1", "color": "#e9a5a5"}, {"source": "b4", "target": "b4c3", "color": "#e67e73"}, {"source": "b4c3", "target": "b4c3d1", "color": "#e9a5a5"}, {"source": "root", "target": "b5", "color": "#2ecc71"}, {"source": "b5", "target": "b5c1", "color": "#34c759"}, {"source": "b5c1", "target": "b5c1d1", "color": "#44d778"}, {"source": "b5c1", "target": "b5c1d2", "color": "#44d778"}, {"source": "b5", "target": "b5c2", "color": "#34c759"}, {"source": "b5c2", "target": "b5c2d1", "color": "#44d778"}, {"source": "b5", "target": "b5c3", "color": "#34c759"}, {"source": "b5c3", "target": "b5c3d1", "color": "#44d778"}, {"source": "root", "target": "b6", "color": "#9b59b6"}, {"source": "b6", "target": "b6c1", "color": "#a75baa"}, {"source": "b6c1", "target": "b6c1d1", "color": "#b37ea9"}, {"source": "b6c1", "target": "b6c1d2", "color": "#b37ea9"}, {"source": "b6", "target": "b6c2", "color": "#a75baa"}, {"source": "b6c2", "target": "b6c2d1", "color": "#b37ea9"}, {"source": "b6", "target": "b6c3", "color": "#a75baa"}, {"source": "b6c3", "target": "b6c3d1", "color": "#b37ea9"}, {"source": "root", "target": "b7", "color": "#16a085"}, {"source": "b7", "target": "b7c1", "color": "#2ea99c"}, {"source": "b7c1", "target": "b7c1d1", "color": "#3ab7b3"}, {"source": "b7c1", "target": "b7c1d2", "color": "#3ab7b3"}, {"source": "b7", "target": "b7c2", "color": "#2ea99c"}, {"source": "b7c2", "target": "b7c2d1", "color": "#3ab7b3"}, {"source": "b7", "target": "b7c3", "color": "#2ea99c"}, {"source": "b7c3", "target": "b7c3d1", "color": "#3ab7b3"}];
+
+const svg = d3.select("#svg");
+const width = window.innerWidth, height = window.innerHeight - 56;
+let showLabels = true;
+
+const g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([0.15, 4]).on("zoom", e => g.attr("transform", e.transform));
+svg.call(zoom);
+
+const sim = d3.forceSimulation(NODES)
+  .force("link", d3.forceLink(LINKS).id(d => d.id).distance(d => 80 + (3 - (d.source.level||0)) * 30).strength(0.9))
+  .force("charge", d3.forceManyBody().strength(d => -300 - d.size * 8))
+  .force("center", d3.forceCenter(width/2, (height+56)/2))
+  .force("collision", d3.forceCollide(d => d.size + 18))
+  .force("radial", d3.forceRadial(d => d.level * 160, width/2, (height+56)/2).strength(d => d.level===0 ? 0 : 0.3));
+
+const linkSel = g.append("g").selectAll("line")
+  .data(LINKS).join("line")
+  .attr("class","link")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => Math.max(1, 4 - (d.source.level||0)));
+
+const nodeSel = g.append("g").selectAll(".node")
+  .data(NODES).join("g").attr("class","node")
+  .call(d3.drag()
+    .on("start", (e,d) => { if(!e.active) sim.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+    .on("drag",  (e,d) => { d.fx=e.x; d.fy=e.y; })
+    .on("end",   (e,d) => { if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; })
+  )
+  .on("mouseover", (e,d) => {
+    const tip = document.getElementById("tooltip");
+    tip.innerHTML = `<strong style="color:${d.color}">${d.icon} ${d.label}</strong><br><small>Level ${d.level} · Click to highlight</small>`;
+    tip.style.opacity=1; tip.style.left=e.clientX+12+"px"; tip.style.top=e.clientY-40+"px";
+  })
+  .on("mouseout", () => { document.getElementById("tooltip").style.opacity=0; })
+  .on("click", (e,d) => { highlightNode(d); });
+
+nodeSel.append("circle")
+  .attr("r", d => d.size)
+  .attr("fill", d => d.color + "22")
+  .attr("stroke", d => d.color)
+  .attr("stroke-width", d => d.level===0 ? 3 : 1.5);
+
+nodeSel.append("text").attr("class","icon").attr("text-anchor","middle").attr("dy","-0.2em")
+  .attr("fill","white").attr("font-size", d => d.size * 0.8)
+  .text(d => d.icon);
+
+const labelSel = nodeSel.append("text")
+  .attr("text-anchor","middle").attr("dy", d => d.size + 14)
+  .attr("fill", d => d.color).attr("font-size", d => Math.max(9, 8 + d.size*0.25))
+  .attr("font-weight", d => d.level <= 1 ? "700" : "400")
+  .text(d => d.label);
+
+sim.on("tick", () => {
+  linkSel.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+  nodeSel.attr("transform", d => `translate(${d.x},${d.y})`);
+});
+
+function highlightNode(d) {
+  const connected = new Set([d.id]);
+  LINKS.forEach(l => { if(l.source.id===d.id||l.target.id===d.id) { connected.add(l.source.id); connected.add(l.target.id); } });
+  nodeSel.classed("dimmed", n => !connected.has(n.id));
+  nodeSel.classed("highlighted", n => n.id===d.id);
+  nodeSel.select("circle").attr("stroke-width", n => connected.has(n.id) ? (n.id===d.id?4:2) : 1);
+  setTimeout(() => { nodeSel.classed("dimmed",false).classed("highlighted",false); nodeSel.select("circle").attr("stroke-width",n=>n.level===0?3:1.5); }, 3000);
+}
+
+document.getElementById("search").addEventListener("input", function() {
+  const q = this.value.toLowerCase().trim();
+  if(!q) { nodeSel.classed("dimmed",false); return; }
+  nodeSel.classed("dimmed", d => !d.label.toLowerCase().includes(q));
+});
+
+function resetZoom() { svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(0,0).scale(1)); }
+function toggleLabels() { showLabels=!showLabels; labelSel.attr("visibility",showLabels?"visible":"hidden"); }
+function downloadSVG() {
+  const svgEl = document.getElementById("svg");
+  const blob = new Blob([svgEl.outerHTML],{type:"image/svg+xml"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mindmap.svg"; a.click();
+}
+window.addEventListener("resize", () => { sim.force("center",d3.forceCenter(window.innerWidth/2,(window.innerHeight-56)/2)); sim.alpha(0.3).restart(); });
+</script></body></html>

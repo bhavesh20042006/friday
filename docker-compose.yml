@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  friday-core:
+    build: .
+    container_name: friday_limitless
+    restart: always
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+      - ./friday:/app/friday
+    environment:
+      - TZ=UTC
+    # To run this in the cloud:
+    # 1. Install Docker on your server
+    # 2. Upload the 'friday' directory
+    # 3. Run: docker-compose up -d

@@ -1,0 +1,138 @@
+Error: File not found: C:\Users\BHAVESH KHULLAR\OneDrive\Desktop\friday\friday\dashboard\static\style.css
+
+/* Responsive Navigation Bar */
+.main-nav {
+    display: flex;
+    justify-content: flex-end; /* Align to the right of the header */
+    align-items: center;
+    width: 100%;
+    padding: 10px 0;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.4); /* Slightly transparent background */
+    border-top: 1px solid var(--panel-border);
+}
+
+.nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 25px; /* Spacing between nav items */
+}
+
+.nav-list li {
+    position: relative;
+}
+
+.nav-list a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-family: var(--font-hud);
+    font-size: 0.9em;
+    padding: 8px 15px;
+    border-radius: 4px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.nav-list a:hover {
+    background-color: var(--panel-border);
+    color: var(--cyan);
+}
+
+/* Dropdown Menu */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--bg-color-dark); /* Darker background for dropdown */
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.6);
+    z-index: 1;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    margin-top: 5px; /* Space from parent link */
+}
+
+.dropdown-content a {
+    color: var(--text-color);
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+    font-size: 0.85em;
+}
+
+.dropdown-content a:hover {
+    background-color: var(--panel-border);
+    color: var(--cyan);
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Mobile Menu Toggle (Hamburger) */
+.menu-toggle {
+    display: none; /* Hidden by default on desktop */
+    flex-direction: column;
+    cursor: pointer;
+    padding: 10px;
+}
+
+.menu-toggle .bar {
+    width: 25px;
+    height: 3px;
+    background-color: var(--cyan);
+    margin: 4px 0;
+    transition: 0.4s;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .main-nav {
+        justify-content: space-between;
+        padding: 10px 20px;
+    }
+
+    .nav-list {
+        display: none; /* Hide nav list by default on mobile */
+        flex-direction: column;
+        width: 100%;
+        position: absolute;
+        top: 60px; /* Adjust based on header height */
+        left: 0;
+        background-color: var(--bg-color-dark);
+        border-top: 1px solid var(--panel-border);
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.6);
+    }
+
+    .nav-list.active {
+        display: flex; /* Show nav list when active */
+    }
+
+    .nav-list li {
+        text-align: center;
+        width: 100%;
+    }
+
+    .nav-list a {
+        padding: 15px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .menu-toggle {
+        display: flex; /* Show hamburger on mobile */
+    }
+
+    .dropdown-content {
+        position: static; /* Stack dropdown items on mobile */
+        width: 100%;
+        box-shadow: none;
+        border: none;
+        background-color: var(--bg-color-medium); /* Slightly different background for sub-items */
+    }
+
+    .dropdown:hover .dropdown-content {
+        display: block; /* Still show on hover for larger tablets, or if JS handles click */
+    }
+}

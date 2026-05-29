@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Storyboard: Echoes of the Heart</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030608;color:#c8d8ff;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,#0a0e1a 0%,#080d18 60%,#0f1424 100%);padding:60px 40px;text-align:center;border-bottom:1px solid #1a2a4a;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#C9E4CA15,transparent 70%)}
+.hero h1{font-size:3rem;font-weight:900;background:linear-gradient(90deg,#C9E4CA,#FFC5C5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.hero .logline{color:#82b4ff;max-width:700px;margin:16px auto;line-height:1.7;font-size:1.05rem;position:relative}
+.meta-strip{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;position:relative}
+.mbadge{background:#0d1829;border:1px solid #1a2a4a;border-radius:20px;padding:6px 18px;font-size:0.8rem;color:#82b4ff}
+.tabs{display:flex;background:#050810;border-bottom:1px solid #1a2a4a;padding:0 40px}
+.tab{padding:16px 24px;cursor:pointer;font-size:0.9rem;color:#6080aa;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active,.tab:hover{color:#C9E4CA;border-bottom-color:#C9E4CA}
+.panel{display:none;padding:40px} .panel.active{display:block}
+.scenes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px}
+.scene-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}
+.scene-card:hover{transform:translateY(-3px);border-color:#C9E4CA40}
+.scene-top{padding:20px;display:flex;gap:16px;align-items:flex-start}
+.frame-art{width:120px;flex-shrink:0;background:#0a0e1a;border:1px solid #1a2a4a;border-radius:8px;padding:10px;text-align:center;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.frame-ratio{font-size:0.65rem;color:#4a5a7a}
+.frame-shot{font-size:0.85rem;font-weight:700}
+.frame-loc{font-size:0.62rem;color:#5a6a8a;margin-top:2px}
+.scene-info{flex:1;min-width:0}
+.scene-badge{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snum{background:#0d1829;color:#82b4ff;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sbadge{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px}
+.sdur{font-size:0.72rem;color:#5a6a8a;margin-left:auto}
+.cam,.light{font-size:0.78rem;color:#6080aa;margin-bottom:4px}
+.action-desc{font-size:0.85rem;line-height:1.55;color:#b0c8f0;margin:8px 0}
+.dialogue-block{background:#0d1829;border-left:3px solid #ffd166;padding:8px 12px;border-radius:4px;font-size:0.8rem;color:#ffd166;margin:6px 0;font-style:italic}
+.sfx{font-size:0.75rem;color:#5a7a60;margin-top:4px}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.char-card{background:#080d18;border:1px solid #1a2a4a;border-radius:12px;padding:20px}
+.char-name-big{font-size:1.1rem;font-weight:700;color:#C9E4CA;margin-bottom:4px}
+.char-role{font-size:0.78rem;color:#82b4ff;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.char-desc{font-size:0.83rem;color:#8090b0;line-height:1.5}
+.palette-row{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+.swatch{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:#8090b0}
+.color-box{width:36px;height:36px;border-radius:8px;border:1px solid #2a3a5a}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:20px 0}
+.prod-item{background:#080d18;border:1px solid #1a2a4a;border-radius:10px;padding:16px}
+.prod-val{font-size:1.2rem;font-weight:700;color:#C9E4CA;margin-bottom:4px}
+.prod-key{font-size:0.75rem;color:#5a6a8a;text-transform:uppercase;letter-spacing:.05em}
+.screenplay{font-family:'Courier Prime',monospace;background:#080810;border:1px solid #1a2a4a;border-radius:12px;padding:40px;max-width:700px;margin:0 auto}
+.slug{text-transform:uppercase;font-weight:700;font-size:0.9rem;margin:20px 0 8px;color:#C9E4CA}
+.action-para{font-size:0.88rem;line-height:1.7;color:#b0c0e0;margin-bottom:12px;white-space:pre-wrap}
+.dialogue-para{text-align:center;margin:16px auto;max-width:350px;font-size:0.88rem;color:#ffd166}
+.char-name{display:block;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.section-title{font-size:1.2rem;font-weight:700;color:#82b4ff;margin-bottom:20px;border-bottom:1px solid #1a2a4a;padding-bottom:10px}
+</style></head><body>
+<div class="hero">
+  <h1>🎬 Echoes of the Heart</h1>
+  <p class="logline">Two strangers, connected by a chance encounter, embark on a romantic journey of self-discovery and love, set against the breathtaking backdrop of Paris</p>
+  <div class="meta-strip">
+    <span class="mbadge">🎭 Romance </span>
+    <span class="mbadge">⏱ 1 min</span>
+    <span class="mbadge">🎞 4 scenes</span>
+    <span class="mbadge">🎙 2 characters</span>
+    <span class="mbadge">⏳ ~60s total</span>
+    <span class="mbadge">📅 May 26, 2026</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('storyboard',this)">🎞 Storyboard</div>
+  <div class="tab" onclick="showTab('screenplay',this)">📄 Screenplay</div>
+  <div class="tab" onclick="showTab('production',this)">🎬 Production</div>
+  <div class="tab" onclick="showTab('characters',this)">👥 Characters</div>
+</div>
+<div id="storyboard" class="panel active"><div class="scenes-grid"><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#C9E4CA22,#C9E4CA08)">
+    <div class="frame-art" style="border-color:#00d4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#00d4ff">WIDE</div>
+      <div class="frame-loc">EXT. SEINE RIVER - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#1</span>
+        <span class="sbadge" style="background:#00d4ff20;color:#00d4ff;border:1px solid #00d4ff50">WIDE</span>
+        <span class="sdur">⏱ 10s</span>
+      </div>
+      <p class="cam">📷 Static</p>
+      <p class="light">💡 Soft, natural light with a warm glow</p>
+      <p class="action-desc">Sophia stands alone, lost in thought, as the city comes alive around her</p>
+      
+      <p class="sfx">🎵 Soft, acoustic music and gentle river sounds</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#FFC5C522,#FFC5C508)">
+    <div class="frame-art" style="border-color:#ff6b6b40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ff6b6b">CLOSE-UP</div>
+      <div class="frame-loc">INT. COFFEE SHOP - DAY</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#2</span>
+        <span class="sbadge" style="background:#ff6b6b20;color:#ff6b6b;border:1px solid #ff6b6b50">CLOSE-UP</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Handheld, gentle movement</p>
+      <p class="light">💡 Warm and intimate, with a soft focus</p>
+      <p class="action-desc">Alexander accidentally spills coffee on Sophia&#x27;s sketchbook, and they share a sparkling moment of connection</p>
+      <div class="dialogue-block">💬 <em>I&#x27;m so sorry! Let me buy you a new cup, and maybe a new sketchbook?</em></div>
+      <p class="sfx">🎵 Coffee shop ambiance and soft music</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#8B946722,#8B946708)">
+    <div class="frame-art" style="border-color:#ffd16640">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#ffd166">POV</div>
+      <div class="frame-loc">EXT. MONMARTRE - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#3</span>
+        <span class="sbadge" style="background:#ffd16620;color:#ffd166;border:1px solid #ffd16650">POV</span>
+        <span class="sdur">⏱ 20s</span>
+      </div>
+      <p class="cam">📷 Steadicam, smooth movement</p>
+      <p class="light">💡 Twinkling city lights and soft moonlight</p>
+      <p class="action-desc">Sophia and Alexander stroll through the winding streets, laughing and sharing stories, as the city unfolds before them</p>
+      <div class="dialogue-block">💬 <em>I feel like I&#x27;ve known you my whole life. What&#x27;s your favorite thing about this city?</em></div>
+      <p class="sfx">🎵 Soft music, city sounds, and distant street performers</p>
+    </div>
+  </div>
+</div><div class="scene-card">
+  <div class="scene-top" style="background:linear-gradient(135deg,#C9E4CA22,#C9E4CA08)">
+    <div class="frame-art" style="border-color:#82b4ff40">
+      <div class="frame-ratio">16:9</div>
+      <div class="frame-shot" style="color:#82b4ff">MEDIUM</div>
+      <div class="frame-loc">INT. ALEXANDER&#x27;S APARTMENT - NIGHT</div>
+    </div>
+    <div class="scene-info">
+      <div class="scene-badge"><span class="snum">#4</span>
+        <span class="sbadge" style="background:#82b4ff20;color:#82b4ff;border:1px solid #82b4ff50">MEDIUM</span>
+        <span class="sdur">⏱ 15s</span>
+      </div>
+      <p class="cam">📷 Dolly, slow movement</p>
+      <p class="light">💡 Warm and cozy, with a soft glow</p>
+      <p class="action-desc">Sophia and Alexander sit together on the couch, sharing a tender moment, as the camera pans out to reveal the city skyline</p>
+      <div class="dialogue-block">💬 <em>I never believed in love at first sight, until I met you. You&#x27;re my muse, my inspiration</em></div>
+      <p class="sfx">🎵 Soft music, gentle whispers, and a soft focus</p>
+    </div>
+  </div>
+</div></div></div>
+<div id="screenplay" class="panel"><div class="screenplay"><div class="slug">EXT. SEINE RIVER - DAY</div>
+<div class="action-para">Sophia stands alone, lost in thought, as the city comes alive around her</div>
+<div class="slug">INT. COFFEE SHOP - DAY</div>
+<div class="action-para">Alexander accidentally spills coffee on Sophia&#x27;s sketchbook, and they share a sparkling moment of connection</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>I&#x27;m so sorry! Let me buy you a new cup, and maybe a new sketchbook? </div><div class="slug">EXT. MONMARTRE - NIGHT</div>
+<div class="action-para">Sophia and Alexander stroll through the winding streets, laughing and sharing stories, as the city unfolds before them</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>I feel like I&#x27;ve known you my whole life. What&#x27;s your favorite thing about this city? </div><div class="slug">INT. ALEXANDER&#x27;S APARTMENT - NIGHT</div>
+<div class="action-para">Sophia and Alexander sit together on the couch, sharing a tender moment, as the camera pans out to reveal the city skyline</div>
+<div class="dialogue-para"><span class="char-name">CHARACTER</span><br>I never believed in love at first sight, until I met you. You&#x27;re my muse, my inspiration </div></div></div>
+<div id="production" class="panel">
+  <div class="section-title">🎨 Color Palette — Whimsical Romance</div>
+  <div class="palette-row"><div class="swatch"><div class="color-box" style="background:#C9E4CA"></div><span>primary: #C9E4CA</span></div><div class="swatch"><div class="color-box" style="background:#8B9467"></div><span>secondary: #8B9467</span></div><div class="swatch"><div class="color-box" style="background:#FFC5C5"></div><span>accent: #FFC5C5</span></div></div>
+  <div class="section-title">⚙️ Technical Specs</div>
+  <div class="prod-grid">
+    <div class="prod-item"><div class="prod-val">16:9</div><div class="prod-key">Aspect Ratio</div></div>
+    <div class="prod-item"><div class="prod-val">24 fps</div><div class="prod-key">Frame Rate</div></div>
+    <div class="prod-item"><div class="prod-val">Warm and Golden</div><div class="prod-key">Color Grade</div></div>
+    <div class="prod-item"><div class="prod-val">Canon EF 50mm f/1.2L</div><div class="prod-key">Lens</div></div>
+    <div class="prod-item"><div class="prod-val">5</div><div class="prod-key">Est. Shoot Days</div></div>
+    <div class="prod-item"><div class="prod-val">4</div><div class="prod-key">Total Scenes</div></div>
+  </div>
+</div>
+<div id="characters" class="panel">
+  <div class="section-title">👥 Character Sheet</div>
+  <div class="char-grid"><div class="char-card"><div class="char-name-big">Sophia</div><div class="char-role">Protagonist</div><p class="char-desc">A free-spirited artist, lost in the city of love, searching for inspiration and connection</p></div><div class="char-card"><div class="char-name-big">Alexander</div><div class="char-role">Love Interest</div><p class="char-desc">A charming and introspective writer, struggling to find his voice, and drawn to Sophia&#x27;s creative energy</p></div></div>
+</div>
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body></html>
