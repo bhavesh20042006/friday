@@ -77,46 +77,118 @@ AUTHORIZED_IMPORTS = [
 ]
 
 
+class OmniSmolAgentsModel:
+    """
+    SmolAgents Model implementation backed by FRIDAY's OmniProviderPool.
+    Dynamically routes across Google Gemini, Groq, and local Ollama models.
+    """
+    def __init__(self, **kwargs):
+        from smolagents import Model
+        self.model_id = "omni-pool"
+        from friday.brain.omni_provider import get_omni_pool
+        self.pool = get_omni_pool()
+
+    def __call__(self, *args, **kwargs):
+        return self.generate(*args, **kwargs)
+
+    def generate(
+        self,
+        messages: list[Any],
+        stop_sequences: list[str] | None = None,
+        response_format: dict[str, str] | None = None,
+        tools_to_call_from: list[Any] | None = None,
+        **kwargs,
+    ):
+        from smolagents.models import ChatMessage, TokenUsage
+        
+        formatted = []
+        for m in messages:
+            if isinstance(m, dict):
+                role = m.get("role", "user")
+                content = m.get("content", "")
+            else:
+                role = getattr(m, "role", "user")
+                content = getattr(m, "content", "")
+            formatted.append({"role": role, "content": str(content)})
+
+        # Generate through OmniProviderPool with resilience cascade
+        resp_text = self.pool.generate_completion(formatted)
+
+        if stop_sequences:
+            for s in stop_sequences:
+                if s in resp_text:
+                    resp_text = resp_text.split(s)[0]
+
+        return ChatMessage(
+            role="assistant",
+            content=resp_text,
+            token_usage=TokenUsage(
+                input_tokens=max(len(str(messages)) // 4, 1),
+                output_tokens=max(len(resp_text) // 4, 1),
+            )
+        )
+
+
 def _get_llm_model():
-    """Create the LLM model for SmolAgents."""
-    settings = get_settings()
+    """Create the resilient OmniProvider LLM model for SmolAgents."""
+    log.info("SmolAgents CodeAgent: Initializing resilient OmniSmolAgentsModel backed by OmniProviderPool...")
+    return OmniSmolAgentsModel()
 
-    from smolagents import LiteLLMModel
 
-    # If the user selected Groq, but Groq's TPM limit (6k) is too small for our 40+ tools (6.7k+ tokens),
-    # we MUST use Google Gemini as the agent execution model to prevent instant crashes.
-    if settings.llm_provider == "groq" and settings.google_api_key:
-        log.warning("Groq selected, but TPM limit is too small for LIMITLESS tools. Automatically routing CodeAgent to Google Gemini-2.0-Flash (1M TPM, 15 RPM free tier)!")
-        return LiteLLMModel(
-            model_id="gemini/gemini-2.0-flash",
-            api_key=settings.google_api_key,
-        )
-    elif settings.llm_provider == "groq":
-        # No Google key? Fallback to Groq but it will likely crash due to limits.
-        return LiteLLMModel(
-            model_id=f"groq/{settings.resolved_llm_model}",
-            api_key=settings.groq_api_key,
-        )
-    elif settings.llm_provider == "anthropic":
-        return LiteLLMModel(
-            model_id=f"anthropic/{settings.resolved_llm_model}",
-            api_key=settings.anthropic_api_key,
-        )
-    elif settings.llm_provider == "ollama":
-        log.info(f"SmolAgents CodeAgent: Loading local Ollama Model ({settings.resolved_llm_model}) @ {settings.ollama_url}")
-        return LiteLLMModel(
-            model_id=f"ollama/{settings.resolved_llm_model}",
-            api_base=settings.ollama_url,
-        )
-    else:
-        return LiteLLMModel(
-            model_id=f"openai/{settings.resolved_llm_model}",
-            api_key=settings.openai_api_key,
-        )
+def _get_curated_core_tools():
+    """Curated high-impact tool suite that fits comfortably within Groq's 8,000 TPM limit."""
+    from friday.executor.tools.filesystem import (
+        read_file, write_file, list_directory, search_files,
+        verify_python_syntax, replace_in_file, rename_path
+    )
+    from friday.executor.tools.system import get_system_info, get_clipboard_content
+    from friday.executor.tools.shell import run_shell_command
+    from friday.executor.tools.internet import (
+        advanced_web_search, search_news, scrape_webpage,
+        make_api_request, download_file, lookup_wikipedia,
+        get_weather, get_current_datetime
+    )
+    from friday.executor.tools.iot import (
+        list_smart_devices, control_light, control_fan,
+        control_ac, control_speaker, control_switch
+    )
+    from friday.executor.tools.memory import remember_fact, recall_facts, search_memory
+    from friday.executor.tools.knowledge_graph import query_knowledge_graph
+    from friday.executor.tools.world_model_tools import query_world_model, record_world_fact, infer_entity_connections
+    from friday.executor.tools.media_generator import design_interactive_webpage
+    from friday.executor.tools.creative_suite import (
+        generate_ai_image, analyze_and_visualize_data,
+        generate_mind_map, draft_professional_document
+    )
+    from friday.executor.tools.self_improve import write_and_install_new_tool
+    from friday.executor.tools.agentic_browser import (
+        navigate_and_extract_webpage, browser_interact_and_submit, browser_capture_screenshot
+    )
+    from friday.executor.tools.api_orchestrator import (
+        orchestrate_email_action, orchestrate_calendar_event,
+        orchestrate_smart_home_scene, orchestrate_digital_life_workflow
+    )
+
+    return [
+        read_file, write_file, list_directory, search_files, verify_python_syntax, replace_in_file, rename_path,
+        get_system_info, get_clipboard_content, run_shell_command,
+        advanced_web_search, search_news, scrape_webpage, make_api_request, download_file, lookup_wikipedia, get_weather, get_current_datetime,
+        navigate_and_extract_webpage, browser_interact_and_submit, browser_capture_screenshot,
+        orchestrate_email_action, orchestrate_calendar_event, orchestrate_smart_home_scene, orchestrate_digital_life_workflow,
+        list_smart_devices, control_light, control_fan, control_ac, control_speaker, control_switch,
+        remember_fact, recall_facts, search_memory, query_knowledge_graph, query_world_model, record_world_fact, infer_entity_connections,
+        design_interactive_webpage, generate_ai_image, analyze_and_visualize_data, generate_mind_map, draft_professional_document,
+        write_and_install_new_tool
+    ]
 
 
 def _get_tools():
-    """Load ALL custom FRIDAY tools -- the full arsenal."""
+    """Load FRIDAY tools."""
+    settings = get_settings()
+
+    # If running on Groq, use curated suite to strictly respect 8,000 TPM limit
+    if settings.llm_provider == "groq":
+        return _get_curated_core_tools()
 
     tools = []
 
@@ -326,20 +398,36 @@ def get_code_agent():
     - Full vision, semantic search, ML predictions, free API access
     """
     from smolagents import CodeAgent
+    import importlib.util
 
     log.info("Initializing SmolAgents CodeAgent (LIMITLESS mode)...")
 
     model = _get_llm_model()
     tools = _get_tools()
 
+    # Filter authorized imports to only those currently installed or builtin
+    valid_imports = []
+    seen = set()
+    for imp in AUTHORIZED_IMPORTS:
+        base = imp.split('.')[0]
+        if base in seen:
+            valid_imports.append(imp)
+            continue
+        try:
+            if importlib.util.find_spec(base) is not None or base in sys.builtin_module_names:
+                valid_imports.append(imp)
+                seen.add(base)
+        except Exception:
+            pass
+
     agent = CodeAgent(
         tools=tools,
         model=model,
-        additional_authorized_imports=AUTHORIZED_IMPORTS,
-        max_steps=50,  # Doubled for complex multi-step reasoning
+        additional_authorized_imports=valid_imports,
+        max_steps=20,  # Comprehensive execution capacity for complex, multi-turn reasoning
         verbosity_level=1,
     )
 
-    log.info(f"CodeAgent ready -- {len(tools)} tools, {len(AUTHORIZED_IMPORTS)} authorized imports")
+    log.info(f"CodeAgent ready -- {len(tools)} tools, {len(valid_imports)} authorized imports")
 
     return agent

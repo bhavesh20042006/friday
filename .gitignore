@@ -22,17 +22,52 @@ env/
 *.swp
 *.swo
 
+# ── Node / Frontend ──
+node_modules/
+frontend/node_modules/
+.npm/
+
 # ── Data & Models ──
 data/voiceprints/*.pt
+data/voiceprints/
 data/checkpoints/
 data/logs/
+data/chroma/
+data/browser_captures/
+data/backups/
+data/cloud_backups/
+data/digital_life/
+data/knowledge/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite
+data/*.sqlite3
+friday/data/*.db
+friday/data/*.db-shm
+friday/data/*.db-wal
+friday/data/*.sqlite
+friday/data/*.sqlite3
+friday/data/chroma_db/
+friday/data/conversation_history.db
+backups/
+prometheus_snapshots/
+snapshots/
 *.wav
 *.mp3
 *.ogg
+*.bin
 
 # ── Model Cache ──
 .cache/
 huggingface/
+
+# ── Local Runtime & Temp ──
+*.tmp
+*.log
+test_response.txt
+temp_openapi.json
+scratch_test_providers.py
 
 # ── OS ──
 Thumbs.db

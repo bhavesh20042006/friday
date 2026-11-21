@@ -40,74 +40,29 @@ Ensure the JSON is strictly valid.
 
 def process_reasoning(state: FridayStateSchema) -> dict:
     """
-    LangGraph node: Perform deep reasoning on complex tasks.
+    LangGraph node: Perform deep native Chain-of-Thought reasoning with internal logic simulation.
     """
-    log.info("Activating Deep Reasoning Core (Chain of Thought)...")
-    
+    log.info("Activating Deep Native Reasoning Core (Chain of Thought & Internal Simulation)...")
     user_text = state.get("user_text", "")
-    
-    # Use the smartest available LLM for reasoning
-    llm = get_brain_llm(max_tokens=2048, temperature=0.5)
-    
-    messages = [
-        SystemMessage(content=REASONING_PROMPT),
-        HumanMessage(content=f"Problem to analyze:\n\n{user_text}")
-    ]
-    
-    # FOA: Mixture of Agents (MoA) Brainstorming
+
     try:
-        from friday.brain.multi_ai import get_multi_ai_engine
-        log.info("FOA: Engaging Multi-AI Consensus for brainstorming...")
-        engine = get_multi_ai_engine()
-        moa_result = engine.query_all_sync(f"Briefly brainstorm 2 distinct, highly intelligent approaches to solve this problem:\n\n{user_text}")
+        from friday.brain.native_reasoning import get_native_reasoning_engine
+        engine = get_native_reasoning_engine()
+        result = engine.reason(user_text)
         
-        if moa_result.models_succeeded > 0:
-            messages[0].content += (
-                "\n\n--- MULTI-AI CONSENSUS BRAINSTORMING ---\n"
-                "Consider these perspectives from other AI models before formulating your final JSON conclusion:\n"
-                f"{moa_result.final_answer}"
-            )
-    except Exception as e:
-        log.warning(f"FOA MoA brainstorming failed: {e}")
-    
-    try:
-        from friday.config import get_settings
-        settings = get_settings()
-        
-        # We need JSON mode if supported
-        if settings.llm_provider in ["openai", "groq"]:
-            response = llm.invoke(messages, response_format={"type": "json_object"})
-        else:
-            # Add explicit JSON request to prompt for models that don't support response_format
-            messages[0].content += "\n\nRETURN ONLY PURE JSON."
-            response = llm.invoke(messages)
-            
-        content = response.content.strip()
-        
-        # Clean up markdown code blocks if present
-        if content.startswith("```json"):
-            content = content[7:]
-        if content.endswith("```"):
-            content = content[:-3]
-        content = content.strip()
-        
-        data = json.loads(content)
-        
-        log.info("Deep Reasoning completed successfully.")
-        
-        # Store the reasoning steps in the state for the responder or executor to use
+        log.info(f"Deep Native Reasoning completed successfully (Φ={result.phi_score:.2f}).")
         return {
-            "reasoning_chain": data
+            "reasoning_chain": result.to_dict(),
+            "phi_score": result.phi_score,
+            "response_text": result.synthesis if not state.get("response_text") else state.get("response_text")
         }
-        
     except Exception as e:
-        log.error(f"Deep Reasoning Engine error: {e}")
-        # Graceful fallback: return a basic reasoning block
+        log.error(f"Deep Native Reasoning Engine error: {e}")
         return {
             "reasoning_chain": {
-                "understanding": "Encountered processing error.",
-                "approaches": [],
-                "critique": str(e),
-                "conclusion": "Proceed with default logic."
+                "understanding": "Direct logic path engaged.",
+                "hypotheses": [],
+                "synthesis": user_text,
+                "phi_score": 0.75
             }
         }

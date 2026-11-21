@@ -19,6 +19,9 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 from typing import Any
+import litellm
+
+litellm.drop_params = True
 
 from friday.utils.logger import get_logger
 
@@ -63,34 +66,22 @@ MODEL_REGISTRY = {
         "strengths": "general knowledge, creativity, vision",
         "tier": "primary",
     },
+    "groq_qwen": {
+        "litellm_id": "groq/qwen/qwen3.8-27b",
+        "key_env": "GROQ_API_KEY",
+        "strengths": "speed, open-source coding & uncensored reasoning",
+        "tier": "primary",
+    },
     "gemini": {
-        "litellm_id": "gemini/gemini-2.0-flash",
-        "key_env": "GOOGLE_API_KEY",
+        "litellm_id": "gemini/gemini-3.8-flash",
+        "key_env": "GEMINI_API_KEY",
         "strengths": "multimodal, large context, speed",
         "tier": "primary",
     },
-    "deepseek": {
-        "litellm_id": "deepseek/deepseek-chat",
-        "key_env": "DEEPSEEK_API_KEY",
-        "strengths": "code, math, reasoning, cost-effective",
-        "tier": "secondary",
-    },
-    "groq_llama": {
-        "litellm_id": "groq/llama-3.3-70b-versatile",
-        "key_env": "GROQ_API_KEY",
-        "strengths": "speed, open-source, general tasks",
-        "tier": "secondary",
-    },
-    "gemini_flash": {
-        "litellm_id": "gemini/gemini-2.0-flash",
-        "key_env": "GOOGLE_API_KEY",
-        "strengths": "speed, multilingual, cost-effective",
-        "tier": "secondary",
-    },
     "ollama": {
-        "litellm_id": "ollama/qwen2.5-coder:7b",
+        "litellm_id": "ollama/dolphin-llama3:8b",
         "key_env": "OLLAMA_ACTIVE",
-        "strengths": "fast local reasoning, code compilation",
+        "strengths": "uncensored 8B local reasoning for RTX 4050 GPU",
         "tier": "secondary",
     },
 }
@@ -140,14 +131,26 @@ class MultiAIEngine:
         self._available_models.clear()
 
         for name, config in MODEL_REGISTRY.items():
-            if name == "ollama":
-                # Ollama is local, doesn't require key, always available if active in provider config
-                self._available_models[name] = config
-                log.info(f"Multi-AI: {name} available ({config['strengths']})")
+            if name.startswith("ollama"):
+                # Only register Ollama if the local server is actively running AND the model exists
+                try:
+                    import urllib.request
+                    import json
+                    req = urllib.request.urlopen("http://localhost:11434/api/tags", timeout=1.0)
+                    data = json.loads(req.read().decode())
+                    available_tags = [m.get("name") for m in data.get("models", [])]
+                    target_model = config["litellm_id"].replace("ollama/", "")
+                    if any(target_model in tag for tag in available_tags) or len(available_tags) > 0:
+                        self._available_models[name] = config
+                        log.info(f"Multi-AI: {name} available ({config['strengths']})")
+                except Exception:
+                    pass
                 continue
 
             key_env = config["key_env"]
             key_val = os.environ.get(key_env, "")
+            if not key_val and key_env == "GEMINI_API_KEY":
+                key_val = os.environ.get("GOOGLE_API_KEY", "")
 
             if key_val and not key_val.startswith("your-"):
                 self._available_models[name] = config
@@ -171,10 +174,10 @@ class MultiAIEngine:
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 1024,
                 "temperature": 0.7,
-                "timeout": 30,
+                "timeout": 15,
             }
 
-            if model_name == "ollama":
+            if model_name.startswith("ollama"):
                 from friday.config import get_settings
                 settings = get_settings()
                 kwargs["api_base"] = settings.ollama_url
@@ -227,15 +230,18 @@ class MultiAIEngine:
             responses=responses_text,
         )
 
-        # Use the primary model for synthesis (prefer Claude > GPT-4o > first available)
+        # Use a successful primary model for synthesis
         synthesis_model = None
-        for preferred in ["claude", "gpt4o", "gemini"]:
-            if preferred in self._available_models:
-                synthesis_model = self._available_models[preferred]
+        for preferred in ["groq_qwen", "gemini", "claude", "gpt4o"]:
+            for r in successful:
+                if r.model == preferred and preferred in self._available_models:
+                    synthesis_model = self._available_models[preferred]
+                    break
+            if synthesis_model:
                 break
 
         if not synthesis_model:
-            synthesis_model = list(self._available_models.values())[0]
+            synthesis_model = self._available_models.get(successful[0].model, list(self._available_models.values())[0])
 
         try:
             from litellm import acompletion
@@ -245,7 +251,7 @@ class MultiAIEngine:
                 messages=[{"role": "user", "content": synthesis_prompt}],
                 max_tokens=1024,
                 temperature=0.3,
-                timeout=30,
+                timeout=10,
             )
 
             return response.choices[0].message.content

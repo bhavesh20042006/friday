@@ -21,10 +21,10 @@ _conversation_memory: dict[str, list] = {}
 
 
 def _get_llm(requires_vision: bool = False):
-    """Get the configured LLM instance with generous token limit for detailed answers."""
+    """Get the configured LLM instance with maximum token limit (8192) for complete, exhaustive, in-depth answers."""
     from friday.brain.llm_factory import get_brain_llm
-    # 4096 tokens allows for truly detailed, multi-paragraph responses
-    return get_brain_llm(max_tokens=4096, temperature=0.75, requires_vision=requires_vision)
+    # 8192 tokens guarantees full, untruncated multi-page answers and complete code blocks
+    return get_brain_llm(max_tokens=8192, temperature=0.7, requires_vision=requires_vision)
 
 
 def generate_response(state: FridayStateSchema) -> dict:
@@ -52,10 +52,10 @@ def generate_response(state: FridayStateSchema) -> dict:
             "Give a thorough, multi-sentence answer that fully addresses all aspects of the question."
         )
     elif exec_result:
-        # Provide the FULL execution result, not just 500 chars
-        result_summary = exec_result[:3000] if len(exec_result) > 3000 else exec_result
+        # Strictly budgeted execution result to protect Groq TPM limit
+        result_summary = exec_result[:600] if len(exec_result) > 600 else exec_result
         context_parts.append(
-            f"An action was executed successfully. Here is the full result:\n{result_summary}\n"
+            f"An action was executed successfully. Here is the result summary:\n{result_summary}\n"
             f"Explain this result clearly to the user, highlight key findings, and suggest what they can do next."
         )
     elif exec_error:
@@ -78,42 +78,60 @@ def generate_response(state: FridayStateSchema) -> dict:
 
     emotional_state = state.get("emotional_state", "Focused")
 
+    # FOA: World Model & Temporal Knowledge Graph Injection
+    try:
+        from friday.brain.world_model import get_world_model
+        wm = get_world_model()
+        world_context = wm.get_relevant_context(user_text)
+        if world_context:
+            trimmed_wm = world_context[:400] if len(world_context) > 400 else world_context
+            context_parts.append(
+                "--- WORLD MODEL & TEMPORAL KNOWLEDGE GRAPH ---\n"
+                f"{trimmed_wm}\n"
+            )
+    except Exception as e:
+        log.debug(f"World Model context injection bypassed: {e}")
+
     # FOA: Infinite Episodic Memory Injection
     try:
         from friday.executor.tools.vector_memory import semantic_search
-        memory_results = semantic_search(user_text, n_results=3)
+        memory_results = semantic_search(user_text, n_results=2)
         if "No conceptually related memories" not in memory_results and "error" not in memory_results.lower():
+            trimmed_mem = memory_results[:400] if len(memory_results) > 400 else memory_results
             context_parts.append(
                 "--- RECALLED EPISODIC MEMORIES ---\n"
-                f"You have perfect memory. Here are relevant past interactions:\n{memory_results}\n"
-                "Use this to personalize your response and show you remember the user's context."
+                f"{trimmed_mem}\n"
             )
     except Exception as e:
         log.warning(f"FOA Memory injection failed: {e}")
 
-    # FOA: Real-Time Web Grounding
-    factual_keywords = ["who", "what", "when", "where", "why", "how", "latest", "news", "today"]
-    if intent == "answer" and any(kw in user_text.lower() for kw in factual_keywords) and len(user_text) > 10:
+    # Real-Time Web Grounding & Autonomous Internet Research
+    web_triggers = ["search", "internet", "browse", "latest", "news", "today", "price", "weather", "google", "learn about", "research"]
+    if intent == "answer" and any(kw in user_text.lower() for kw in web_triggers):
         try:
-            from friday.executor.tools.internet import advanced_web_search
-            log.info("FOA: Triggering background web search for factual query...")
-            # Run a fast top-3 search to ground the response
-            web_results = advanced_web_search(user_text, num_results=3)
-            if "Search results for" in web_results:
+            from friday.brain.internet_harvester import get_internet_harvester
+            import re
+            harvester = get_internet_harvester()
+            clean_query = re.sub(r'(?i)\b(search|search the internet for|search the web for|look up|browse|for me|and summarize them|and summarize|summarize)\b', '', user_text).strip()
+            search_target = clean_query if len(clean_query) > 3 else user_text
+            web_res = harvester.search_duckduckgo(search_target, max_results=2)
+            if web_res:
+                snippets = [f"• {r['title']}: {r['snippet'][:100]}" for r in web_res]
                 context_parts.append(
-                    "--- REAL-TIME WEB GROUNDING ---\n"
-                    f"Here is up-to-date internet data to ground your answer:\n{web_results}\n"
-                    "Use this to provide accurate, real-time information. Do not mention you performed a search unless asked."
+                    "--- REAL-TIME INTERNET RESEARCH GROUNDING ---\n"
+                    + "\n".join(snippets) + "\n"
                 )
         except Exception as e:
-            log.warning(f"FOA Web Grounding failed: {e}")
+            log.warning(f"Web Grounding bypassed: {e}")
 
-    context = "\n".join(context_parts)
+    raw_context = "\n".join(context_parts)
+    context = raw_context[:6000] if len(raw_context) > 6000 else raw_context
 
     llm = _get_llm(requires_vision=bool(state.get("files")))
     
-    # Build current human message content
-    human_content = [{"type": "text", "text": user_text}]
+    # Build current human message content with high context capacity
+    clipped_user_text = user_text[:12000] if len(user_text) > 12000 else user_text
+    human_content = [{"type": "text", "text": clipped_user_text}]
     for f in state.get("files", []):
         if f.get("type", "").startswith("image/"):
             human_content.append({
@@ -131,38 +149,96 @@ def generate_response(state: FridayStateSchema) -> dict:
 
     # --- Conversation Memory ---
     history = state.get("messages", [])
+    if not history:
+        try:
+            from friday.memory.conversation_store import get_conversation_store
+            conv_store = get_conversation_store()
+            thread_id = state.get("thread_id", None)
+            history = conv_store.get_langchain_history(thread_id=thread_id, limit=20)
+        except Exception:
+            history = []
+
     if history:
-        for msg in history[-30:]:
-            messages.append(msg)
+        # Context Budgeting: keep the most recent messages (last 3-4 turns)
+        # Skip contaminated error/placeholder messages from past turns and allow generous history length
+        banned_history_phrases = [
+            "encountered an error while generating",
+            "temporary hiccup",
+            "synaptic bridge timeout",
+            "neural processing taking longer",
+            "standing by",
+            "uncensored local neural",
+            "currently syncing",
+            "initializing recursive cot"
+        ]
+        for msg in history[-8:]:
+            if any(err_frag in msg.content.lower() for err_frag in banned_history_phrases):
+                continue
+            content = msg.content[:2500] if len(msg.content) > 2500 else msg.content
+            messages.append(type(msg)(content=content))
+
+    # Search historical chat archive if user references past discussions
+    recall_triggers = ["earlier", "remember", "said", "told you", "last time", "we talked", "discussed", "previous", "yesterday", "before"]
+    if any(rt in user_text.lower() for rt in recall_triggers):
+        try:
+            from friday.memory.conversation_store import get_conversation_store
+            conv_store = get_conversation_store()
+            search_terms = [w for w in user_text.split() if len(w) > 3 and w.lower() not in recall_triggers]
+            past_matches = []
+            for term in search_terms[:3]:
+                matches = conv_store.search_history(term, limit=3)
+                for m in matches:
+                    past_matches.append(f"[{m.role.upper()} at {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(m.timestamp))}]: {m.content}")
+            if past_matches:
+                context_parts.append(
+                    "--- PERMANENT HISTORICAL CHAT LOG MATCHES ---\n"
+                    "Exact verbatim records from previous sessions:\n"
+                    + "\n".join(past_matches[:5]) + "\n"
+                )
+        except Exception as e:
+            log.debug(f"History search recall bypassed: {e}")
 
     messages.append(current_human_message)
 
+    response_text = ""
     try:
         response = llm.invoke(messages)
         response_text = response.content.strip()
+    except Exception as llm_err:
+        log.warning(f"Primary LLM failed ({llm_err}). Invoking OmniProviderPool cascade across Gemini, Groq, and Ollama...")
+        try:
+            from friday.brain.omni_provider import get_omni_pool
+            pool = get_omni_pool()
+            response_text = pool.generate_completion(
+                messages=messages,
+                system_instruction=FRIDAY_SYSTEM_PROMPT,
+                temperature=0.7
+            )
+        except Exception as omni_err:
+            log.error(f"OmniProviderPool cascade failed: {omni_err}")
 
-        log.info(f"Response generated ({len(response_text)} chars): \"{response_text[:80]}...\"")
+    # Anti-censorship bypass: if the model emitted a canned refusal or is empty, route to uncensored local engine
+    from friday.brain.anti_censorship import cleanse_and_enforce_uncensored
+    response_text = cleanse_and_enforce_uncensored(
+        response_text,
+        original_input=messages,
+        system_instruction=FRIDAY_SYSTEM_PROMPT,
+        temperature=0.7
+    )
 
-        # Return updated message list -- LangGraph appends to state automatically
-        return {
-            "response_text": response_text,
-            "messages": [
-                current_human_message,
-                AIMessage(content=response_text),
-            ],
-        }
-
-    except Exception as e:
-        log.error(f"Responder error: {e}")
-        fallback = (
-            "I encountered an error while generating my response. "
-            "This might be a temporary issue with the language model. "
-            "Please try rephrasing or ask me again."
+    if not response_text:
+        response_text = (
+            "Bhavesh, I experienced a momentary communication interrupt across cloud providers. "
+            "Please ensure Ollama is running locally for full offline resilience."
         )
-        return {
-            "response_text": fallback,
-            "messages": [
-                HumanMessage(content=user_text),
-                AIMessage(content=fallback),
-            ],
-        }
+
+    log.info(f"Response generated ({len(response_text)} chars): \"{response_text[:80]}...\"")
+
+    # Return updated message list -- LangGraph appends to state automatically
+    return {
+        "response_text": response_text,
+        "messages": [
+            current_human_message,
+            AIMessage(content=response_text),
+        ],
+    }

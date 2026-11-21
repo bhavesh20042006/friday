@@ -39,10 +39,11 @@ def get_recent_learnings(limit: int = 3) -> list[dict]:
         log.error(f"Failed to read learnings: {e}")
         return []
 
-async def synthesize_learning(goal: str, result: str, error: str = None) -> dict:
+async def synthesize_learning(goal: str, result: str = "", error: str = None, action_summary: str = None) -> dict:
     """
     Reflect on the execution trace of a task and synthesize a lesson.
     """
+    effective_result = result or action_summary or "Action completed."
     llm = get_brain_llm(max_tokens=256)
     
     status = "FAILED" if error else "SUCCESS"
@@ -50,7 +51,7 @@ async def synthesize_learning(goal: str, result: str, error: str = None) -> dict
     if error:
         trace += f"Error Trace: {error}\n"
     else:
-        trace += f"Result: {result}\n"
+        trace += f"Result: {effective_result}\n"
 
     sys_prompt = (
         "You are FRIDAY's Deep Reflection Engine. "

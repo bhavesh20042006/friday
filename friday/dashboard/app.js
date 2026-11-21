@@ -1,7 +1,25 @@
 // F.R.I.D.A.Y. HUD Dashboard — Advanced Interactive Client Logic
 const API = '';
-let threadId = 'web-' + Date.now();
+let threadId = localStorage.getItem('friday_thread_id') || ('web-' + Date.now());
+localStorage.setItem('friday_thread_id', threadId);
 let pendingApprovalData = null; // Stores task and thread info during safety intercepts
+
+// ═══ CHAT HISTORY PERSISTENCE ═══
+async function loadChatHistory() {
+    try {
+        const res = await fetch(API + '/api/chat/history?thread_id=' + threadId + '&limit=40');
+        const data = await res.json();
+        if (data.messages && data.messages.length > 0) {
+            data.messages.forEach(msg => {
+                const isUser = msg.role === 'user';
+                addChatMsg(isUser ? 'BHAVESH' : 'F.R.I.D.A.Y.', msg.content, isUser);
+            });
+            addLog(`Recalled ${data.messages.length} messages from permanent conversation archive.`, 'success');
+        }
+    } catch (e) {
+        console.debug('Chat history recall error:', e);
+    }
+}
 
 // ═══ CLOCK & SYSTEM TIME ═══
 function updateClock() {
@@ -11,6 +29,7 @@ function updateClock() {
 }
 setInterval(updateClock, 1000);
 updateClock();
+loadChatHistory();
 
 // ═══ SYSTEM ANALYTICS ═══
 async function fetchMetrics() {
@@ -83,6 +102,70 @@ async function fetchStatus() {
 }
 fetchStatus();
 populateMicDevices();
+
+// ═══ OMNISCIENT KNOWLEDGE STATUS ═══
+async function fetchLearningStatus() {
+    try {
+        const res = await fetch(API + '/api/learn/status');
+        const d = await res.json();
+        if (d.omni_models && d.omni_models.healthy_endpoints !== undefined) {
+            const countEl = document.getElementById('omniModelCount');
+            if (countEl) countEl.textContent = `${d.omni_models.healthy_endpoints} Active`;
+        }
+        if (d.world_model && d.world_model.total_nodes !== undefined) {
+            const nodeEl = document.getElementById('omniNodeCount');
+            if (nodeEl) nodeEl.textContent = d.world_model.total_nodes;
+        }
+        if (d.learner_stats && d.learner_stats.total_facts_learned !== undefined) {
+            const factEl = document.getElementById('omniFactCount');
+            if (factEl) factEl.textContent = d.learner_stats.total_facts_learned;
+        }
+    } catch (e) { /* silent */ }
+}
+setInterval(fetchLearningStatus, 5000);
+fetchLearningStatus();
+
+// ═══ HARDWARE TOPOLOGY (CORTEX & MUSCLE) ═══
+async function fetchHardwareTopology() {
+    try {
+        const res = await fetch(API + '/api/hardware/topology');
+        const d = await res.json();
+        if (d.local_cortex && d.local_cortex.gpu) {
+            const gpuEl = document.getElementById('topologyLocalGpu');
+            if (gpuEl) gpuEl.textContent = d.local_cortex.gpu.includes('RTX 4050') ? 'RTX 4050 6GB (Edge)' : d.local_cortex.gpu;
+        }
+        if (d.privacy_guard && d.privacy_guard.redactions_count !== undefined) {
+            const privEl = document.getElementById('topologyPrivacyStatus');
+            if (privEl && d.privacy_guard.redactions_count > 0) {
+                privEl.textContent = `ARMED (${d.privacy_guard.redactions_count} Redacted)`;
+            }
+        }
+    } catch (e) { /* silent */ }
+}
+setInterval(fetchHardwareTopology, 6000);
+fetchHardwareTopology();
+
+// ═══ EVALUATION & PERFORMANCE HEALTH ═══
+async function fetchEvaluationMetrics() {
+    try {
+        const res = await fetch(API + '/api/evaluation/metrics');
+        const d = await res.json();
+        if (d.cot_latency_ms !== undefined) {
+            const latEl = document.getElementById('evalCotLatency');
+            if (latEl) latEl.textContent = `${d.cot_latency_ms} ms`;
+        }
+        if (d.patches_today !== undefined) {
+            const pEl = document.getElementById('evalPatchesToday');
+            if (pEl) pEl.textContent = `${d.patches_today} Verified`;
+        }
+        if (d.agentic_success_rate !== undefined) {
+            const srEl = document.getElementById('evalSuccessRate');
+            if (srEl) srEl.textContent = `${d.agentic_success_rate}%`;
+        }
+    } catch (e) { /* silent */ }
+}
+setInterval(fetchEvaluationMetrics, 5000);
+fetchEvaluationMetrics();
 
 
 // ═══ HIGH-TECH COGNITION LOGGER ═══
@@ -455,7 +538,7 @@ async function sendMessage(overrideApproved = null) {
     const start = Date.now();
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 120000); // 120s timeout
+        const timeoutId = setTimeout(() => controller.abort(), 600000); // 10 mins safe headroom
 
         const res = await fetch(API + '/api/chat', {
             method: 'POST',
@@ -517,13 +600,27 @@ async function sendMessage(overrideApproved = null) {
         }
     } catch (e) {
         removeTypingIndicator();
-        if (e.name === 'AbortError') {
-            addChatMsg('F.R.I.D.A.Y.', 'Synaptic bridge timeout. The command execution surpassed latency limits.', false);
-            addLog('Neural timeout.', 'error');
-        } else {
-            addChatMsg('F.R.I.D.A.Y.', 'Synaptic connection lost. Is the AI server online?', false);
-            addLog('Synaptic disconnect: ' + e.message, 'error');
+        addLog(`Synaptic path disrupted (${e.message}). Engaging direct local neural fallback...`, 'warning');
+        addChatMsg('F.R.I.D.A.Y.', '⚡ Heavy directive latency exceeded. Engaging local neural fallback engine...', false);
+        try {
+            const fallbackRes = await fetch(API + '/api/chat/fallback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text, thread_id: threadId })
+            });
+            const fallbackData = await fallbackRes.json();
+            if (fallbackData && fallbackData.response) {
+                addChatMsg('F.R.I.D.A.Y.', fallbackData.response, false);
+                speakText(fallbackData.response);
+                addLog('Local neural engine resolved directive successfully.', 'success');
+                sendBtn.disabled = false;
+                chatInput.focus();
+                return;
+            }
+        } catch (fbErr) {
+            console.error('Fallback error:', fbErr);
         }
+        addChatMsg('F.R.I.D.A.Y.', 'Synaptic bridge encountered an interruption. Local neural core is active and standing by.', false);
     }
     sendBtn.disabled = false;
     chatInput.focus();

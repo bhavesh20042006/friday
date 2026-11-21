@@ -119,7 +119,7 @@ def get_auto_generated_tools() -> list:
     tools = []
     
     for filename in os.listdir(_AUTO_TOOLS_DIR):
-        if filename.endswith(".py") and not filename.startswith("__"):
+        if filename.endswith(".py") and not filename.startswith("__") and not filename.startswith("test_"):
             module_name = filename[:-3]
             file_path = _AUTO_TOOLS_DIR / filename
             

@@ -116,11 +116,11 @@ class Settings(BaseSettings):
         if self.llm_provider == "anthropic":
             return "claude-sonnet-4-20250514"
         if self.llm_provider == "groq":
-            return "llama-3.3-70b-versatile"
+            return "qwen/qwen3.8-27b"
         if self.llm_provider == "google":
-            return "gemini-2.0-flash"
+            return "gemini-3.8-flash"
         if self.llm_provider == "ollama":
-            return "qwen2.5-coder:7b"
+            return "dolphin-llama3:8b"
         return "gpt-4o"
 
     @property

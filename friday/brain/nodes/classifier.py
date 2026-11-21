@@ -40,10 +40,23 @@ def classify_intent(state: FridayStateSchema) -> dict:
 
     log.info(f"Classifying intent for: \"{user_text[:60]}...\"")
 
-    llm = _get_llm(requires_vision=bool(state.get("files")))
+    # Fast Instant Intent Heuristics (0ms latency, zero cloud API wait)
+    text_lower = user_text.lower().strip()
+    exec_phrases = ["run", "execute", "create file", "write file", "save file", "write script", "run script", "install", "pip install", "delete", "terminal", "powershell", "cmd"]
+    if any(ep in text_lower for ep in exec_phrases) and not any(q in text_lower for q in ["how to run", "how to execute", "explain how"]):
+        log.info("Fast intent matched: execute (confidence: 0.98)")
+        return {"intent": "execute", "intent_confidence": 0.98}
+
+    conversational_phrases = ["hi", "hello", "hey", "status", "who are you", "what can you do", "how are you", "explain", "tell me", "what is", "why", "who is", "help"]
+    if any(text_lower.startswith(cp) or text_lower == cp for cp in conversational_phrases):
+        log.info("Fast intent matched: answer (confidence: 0.99)")
+        return {"intent": "answer", "intent_confidence": 0.99}
+
+    # Fast intent classification: only send first 400 characters to conserve rate limits
+    sample_text = user_text[:400]
     
     # Build content list for multi-modal support
-    content = [{"type": "text", "text": f"User said: \"{user_text}\""}]
+    content = [{"type": "text", "text": f"User said: \"{sample_text}\""}]
     for f in state.get("files", []):
         if f.get("type", "").startswith("image/"):
             content.append({
@@ -57,6 +70,7 @@ def classify_intent(state: FridayStateSchema) -> dict:
     ]
 
     try:
+        llm = _get_llm(requires_vision=bool(state.get("files")))
         response = llm.invoke(messages)
         content = response.content.strip()
 

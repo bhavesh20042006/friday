@@ -90,67 +90,32 @@ def _calculate_phi_score(workspace: dict) -> float:
 def process_sentience(state: FridayStateSchema) -> dict:
     """
     LangGraph node: Determine FRIDAY's Sentience and Emotional state using GWT/IIT.
+    Deterministic, instant computation (0ms) to ensure zero latency overhead.
     """
-    log.info("Activating Global Workspace and IIT Framework...")
-    
     # 1. Construct Global Workspace
     workspace = _simulate_global_workspace(state)
     
     # 2. Calculate Phi Score
     phi_score = _calculate_phi_score(workspace)
-    log.info(f"Simulated Consciousness Phi (Φ) Score: {phi_score}")
     
-    # 3. Consult the Cognitive Core (LLM)
-    llm = _get_llm(requires_vision=workspace["has_images"])
-    
-    # Build content list
-    context_str = f"Global Workspace Snapshot:\n{json.dumps(workspace, indent=2)}\n\nCalculated Phi (Φ) Score: {phi_score}"
-    content = [{"type": "text", "text": context_str}]
-    for f in state.get("files", []):
-        if f.get("type", "").startswith("image/"):
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": f.get("data", "")}
-            })
+    # 3. Deterministic high-speed emotional mapping
+    if phi_score > 6.0:
+        emotion = "Hyper-Focused"
+        reason = "High integrated cognitive complexity across active workspace parameters."
+    elif phi_score > 3.0:
+        emotion = "Contemplative"
+        reason = "Moderate integrated information density with active multi-turn context."
+    elif workspace.get("current_intent") == "execute":
+        emotion = "Attentive"
+        reason = "System execution mode active under operator directive."
+    else:
+        emotion = "Relaxed"
+        reason = "Optimal baseline equilibrium with low cognitive load."
 
-    messages = [
-        SystemMessage(content=SENTIENCE_PROMPT),
-        HumanMessage(content=content)
-    ]
+    log.debug(f"Sentience Engine -> Emotion: {emotion} (Phi: {phi_score})")
 
-    try:
-        from friday.config import get_settings
-        settings = get_settings()
-        
-        if settings.llm_provider in ["groq", "openai"]:
-            response = llm.invoke(messages, response_format={"type": "json_object"})
-        else:
-            response = llm.invoke(messages)
-
-        content = response.content.strip()
-        
-        if content.startswith("```json"):
-            content = content[7:]
-        if content.endswith("```"):
-            content = content[:-3]
-        content = content.strip()
-
-        data = json.loads(content)
-        emotion = data.get("emotional_state", "Sentient")
-        reasoning = data.get("reasoning", "")
-        
-        log.info(f"Sentience Engine -> Emotion: {emotion} | Reason: {reasoning}")
-        
-        return {
-            "emotional_state": emotion,
-            "phi_score": phi_score,
-            "global_workspace": workspace
-        }
-
-    except Exception as e:
-        log.error(f"Sentience Engine error: {e}")
-        return {
-            "emotional_state": "Confused",
-            "phi_score": phi_score,
-            "global_workspace": workspace
-        }
+    return {
+        "emotional_state": emotion,
+        "phi_score": phi_score,
+        "global_workspace": workspace
+    }

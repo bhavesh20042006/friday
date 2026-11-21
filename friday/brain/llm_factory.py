@@ -12,16 +12,17 @@ from friday.utils.logger import get_logger
 
 log = get_logger("brain")
 
-# Per-provider safe maximum token limits
+# Per-provider safe maximum token limits -- set to maximum capacity for exhaustive, complete answers
 _PROVIDER_MAX_TOKENS = {
-    "google": 8192,     # Gemini 2.0 Flash supports up to 1M context
-    "groq": 6000,       # llama-3.3-70b-versatile TPM cap
-    "anthropic": 8096,  # Claude supports very high limits
-    "openai": 4096,     # GPT-4o default
+    "google": 8192,     # Gemini 2.5 Flash supports up to 8192+ output tokens
+    "groq": 8192,       # Groq high-capacity models support 8192 output tokens
+    "anthropic": 8192,  # Claude 3.5 Sonnet supports 8192 output tokens
+    "openai": 8192,     # GPT-4o supports high context
+    "ollama": 8192,     # Local Ollama
 }
 
 
-def get_brain_llm(max_tokens: int = 4096, temperature: float = 0.7, requires_vision: bool = False):
+def get_brain_llm(max_tokens: int = 8192, temperature: float = 0.7, requires_vision: bool = False):
     """
     Create a LangChain LLM instance based on the configured provider.
     Token limits are automatically capped to provider maximums.
@@ -46,7 +47,7 @@ def get_brain_llm(max_tokens: int = 4096, temperature: float = 0.7, requires_vis
     # --- Google Gemini (primary free provider) ---
     if provider == "google" or (not provider):
         from langchain_google_genai import ChatGoogleGenerativeAI
-        model = "gemini-2.0-flash" if not requires_vision else "gemini-2.0-flash"
+        model = "gemini-3.8-flash" if not requires_vision else "gemini-3.8-flash"
         safe_max = min(max_tokens, _PROVIDER_MAX_TOKENS["google"])
         log.debug(f"Brain LLM: ChatGoogleGenerativeAI ({model}), max_tokens={safe_max}")
         return ChatGoogleGenerativeAI(
@@ -56,11 +57,11 @@ def get_brain_llm(max_tokens: int = 4096, temperature: float = 0.7, requires_vis
             max_output_tokens=safe_max,
         )
 
-    # --- Groq (secondary, fast but TPM limited) ---
+    # --- Groq (secondary, fast high-throughput) ---
     if provider == "groq":
         safe_max = min(max_tokens, _PROVIDER_MAX_TOKENS["groq"])
         from langchain_openai import ChatOpenAI
-        model_name = settings.resolved_llm_model
+        model_name = settings.resolved_llm_model or "openai/gpt-oss-120b"
         if requires_vision:
             model_name = "llama-3.2-11b-vision-preview"
         primary_llm = ChatOpenAI(
@@ -69,16 +70,9 @@ def get_brain_llm(max_tokens: int = 4096, temperature: float = 0.7, requires_vis
             base_url="https://api.groq.com/openai/v1",
             max_tokens=safe_max,
             temperature=temperature,
+            max_retries=1,
+            request_timeout=30.0,
         )
-        # Always attach Gemini as fallback when Groq is primary
-        if settings.resolved_google_api_key:
-            from langchain_google_genai import ChatGoogleGenerativeAI
-            fallback_llm = ChatGoogleGenerativeAI(
-                model="gemini-2.0-flash",
-                google_api_key=settings.resolved_google_api_key,
-                temperature=temperature,
-            )
-            return primary_llm.with_fallbacks([fallback_llm])
         return primary_llm
 
     # --- Anthropic Claude ---

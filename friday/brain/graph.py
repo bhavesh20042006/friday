@@ -29,22 +29,34 @@ from friday.utils.logger import get_logger
 
 log = get_logger("brain")
 
-ABSOLUTE_EFFICIENCY = False
+ABSOLUTE_EFFICIENCY = True
 
 
 def _route_after_classify(state: FridayStateSchema) -> str:
     """Route based on classified intent."""
     intent = state.get("intent", "answer")
+    user_text = state.get("user_text", "").lower()
+    
+    # Code generation and blueprint requests route directly to fast_answer for instant, detailed code output
+    # unless explicitly instructing the agent to write a physical file to disk or run shell commands
+    disk_phrases = ["save to file", "save this file", "write to disk", "create a file named", "run command", "run in terminal", "execute script"]
+    code_inquiry_phrases = ["provide code", "give code", "show code", "write code", "complete code", "how do i implement", "code for", "implement that", "bypass"]
+    if any(cip in user_text for cip in code_inquiry_phrases) and not any(dp in user_text for dp in disk_phrases):
+        return "fast_answer"
+
+    # Web search & factual research requests route directly to fast_answer with live InternetHarvester grounding
+    search_phrases = ["search", "google", "look up", "browse", "latest", "find on internet", "research"]
+    code_phrases = ["create file", "write script", "execute code", "run command", "modify file", "delete"]
+    if any(sp in user_text for sp in search_phrases) and not any(cp in user_text for cp in code_phrases):
+        return "fast_answer"
+
     if intent == "execute":
         if ABSOLUTE_EFFICIENCY:
             return "fast_execute"
         return "execute_path"
     
-    if ABSOLUTE_EFFICIENCY:
-        return "fast_answer"
-    
-    # We now route complex/long answers to reasoning first, but for now we route all answers to reasoning to make FRIDAY highly thoughtful.
-    return "reasoning_path"
+    # Fast direct path for lightning sub-2s responses
+    return "fast_answer"
 
 
 def _route_after_safety(state: FridayStateSchema) -> str:
