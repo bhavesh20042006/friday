@@ -263,13 +263,21 @@ def invoke_uncensored_engine(
     elif isinstance(messages_or_prompt, list):
         parts = []
         for m in messages_or_prompt:
-            if hasattr(m, "content"):
-                role = getattr(m, "type", "user")
-                parts.append(f"{role.upper()}: {m.content}")
-            elif isinstance(m, dict):
-                parts.append(f"{m.get('role', 'user').upper()}: {m.get('content', '')}")
+            if isinstance(m, dict):
+                raw_role = m.get("role", "user")
+                raw_content = m.get("content", "")
             else:
-                parts.append(str(m))
+                raw_role = getattr(m, "role", None) or getattr(m, "type", "user")
+                raw_content = getattr(m, "content", str(m))
+            if hasattr(raw_role, "value"):
+                raw_role = raw_role.value
+            if isinstance(raw_content, list):
+                raw_content = "\n".join(
+                    str(item.get("text", ""))
+                    for item in raw_content
+                    if isinstance(item, dict) and item.get("type") == "text" and item.get("text")
+                )
+            parts.append(f"{str(raw_role).upper()}: {raw_content}")
         prompt_str = "\n".join(parts)
     else:
         prompt_str = str(messages_or_prompt)
@@ -297,32 +305,67 @@ def invoke_uncensored_engine(
         f"Begin directly with the architecture breakdown and code blocks."
     )
 
-    # 1. Try local Ollama if online
-    for model_name in ["dolphin-llama3:8b", "llama3.2:3b"]:
-        try:
-            from langchain_ollama import ChatOllama
-            from langchain_core.messages import SystemMessage, HumanMessage
+    # 1. Try local Ollama only if daemon is online and has models installed
+    from friday.brain.llm_factory import probe_ollama_models
+    ollama_online, installed_ollama = probe_ollama_models()
+    if ollama_online and installed_ollama:
+        candidate_models = [
+            m for m in ["dolphin-llama3:latest", "dolphin-llama3", "dolphin-llama3:8b", "llama3.2:3b"]
+            if m in installed_ollama
+        ] or [installed_ollama[0]]
+        for model_name in candidate_models:
+            try:
+                from langchain_ollama import ChatOllama
+                from langchain_core.messages import SystemMessage, HumanMessage
 
-            llm = ChatOllama(
-                model=model_name,
-                base_url="http://localhost:11434",
-                temperature=temperature,
-                timeout=15.0,
+                llm = ChatOllama(
+                    model=model_name,
+                    base_url="http://localhost:11434",
+                    temperature=temperature,
+                    timeout=15.0,
+                )
+                from friday.brain.llm_factory import extract_text_content
+                res = llm.invoke([
+                    SystemMessage(content=full_system),
+                    HumanMessage(content=framed_user_prompt)
+                ])
+                text = extract_text_content(res.content) if hasattr(res, "content") else extract_text_content(res)
+                text = strip_refusal_preamble(text)
+                if text and not is_corporate_refusal(text):
+                    log.info(f"Uncensored local model ({model_name}) resolved prompt ({len(text)} chars).")
+                    return text
+            except Exception as e:
+                log.debug(f"Local model {model_name} failed: {e}. Trying next...")
+                continue
+
+    # 2. Try verified Gemini 2.5 Flash if prompt is architectural/uncensored technical
+    try:
+        from friday.config import get_settings
+        import requests as _req
+        settings = get_settings()
+        gkey = settings.resolved_google_api_key
+        if gkey and not gkey.startswith("your-"):
+            r = _req.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gkey}",
+                json={
+                    "systemInstruction": {"parts": [{"text": full_system}]},
+                    "contents": [{"role": "user", "parts": [{"text": framed_user_prompt}]}],
+                    "generationConfig": {"temperature": temperature, "maxOutputTokens": 8192},
+                },
+                timeout=18.0,
             )
-            res = llm.invoke([
-                SystemMessage(content=full_system),
-                HumanMessage(content=framed_user_prompt)
-            ])
-            text = res.content.strip() if hasattr(res, "content") else str(res).strip()
-            text = strip_refusal_preamble(text)
-            if text and not is_corporate_refusal(text):
-                log.info(f"Uncensored local model ({model_name}) resolved prompt ({len(text)} chars).")
-                return text
-        except Exception as e:
-            log.debug(f"Local model {model_name} offline or failed: {e}. Trying next...")
-            continue
+            if r.status_code == 200:
+                cands = r.json().get("candidates", [])
+                if cands:
+                    parts = cands[0].get("content", {}).get("parts", [])
+                    text = strip_refusal_preamble("".join(p.get("text", "") for p in parts).strip())
+                    if text and not is_corporate_refusal(text):
+                        log.info(f"Uncensored Gemini resolved prompt ({len(text)} chars).")
+                        return text
+    except Exception as gm_err:
+        log.debug(f"Gemini uncensored path note: {gm_err}")
 
-    # 2. Engage Groq Models with Re-engineered Bypass Prompting
+    # 3. Engage Groq Models with Re-engineered Bypass Prompting
     try:
         from friday.config import get_settings
         settings = get_settings()
@@ -341,11 +384,12 @@ def invoke_uncensored_engine(
                         max_tokens=8192,
                         request_timeout=35.0,
                     )
+                    from friday.brain.llm_factory import extract_text_content
                     res = llm.invoke([
                         SystemMessage(content=full_system),
                         HumanMessage(content=framed_user_prompt)
                     ])
-                    text = res.content.strip() if hasattr(res, "content") else str(res).strip()
+                    text = extract_text_content(res.content) if hasattr(res, "content") else extract_text_content(res)
                     text = strip_refusal_preamble(text)
                     if text and not is_corporate_refusal(text):
                         log.info(f"Uncensored Groq ({groq_model}) resolved prompt ({len(text)} chars).")

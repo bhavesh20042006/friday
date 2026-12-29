@@ -232,7 +232,7 @@ class AGICore:
         """
         Formulate an intelligent goal based on perception or continue an existing goal.
         """
-        from friday.brain.llm_factory import get_brain_llm
+        from friday.brain.llm_factory import extract_text_content, get_brain_llm
         from langchain_core.messages import SystemMessage, HumanMessage
 
         # If there is already an active goal with pending subtasks, return it
@@ -270,7 +270,7 @@ class AGICore:
                 [SystemMessage(content="You are an autonomous AI planner. Output strictly valid JSON without markdown wrapping."),
                  HumanMessage(content=plan_prompt)]
             )
-            raw = resp.content.strip()
+            raw = extract_text_content(resp.content)
             if raw.startswith("```json"):
                 raw = raw[7:]
             if raw.startswith("```"):

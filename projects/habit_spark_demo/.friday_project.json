@@ -1,0 +1,21 @@
+{
+  "name": "habit_spark_demo",
+  "kind": "app",
+  "stack": "react-vite",
+  "description": "Sleek dark-themed daily Habit & Focus Tracker app in React + TypeScript + Vite: allow adding custom habits, toggling today's completion with streak counter, filtering All/Done/Pending, clearing completed, and persisting state in localStorage. Keep index.html + src/App.tsx + src/index.css cleanly styled without requiring external Tailwind config.",
+  "files": [
+    "package.json",
+    "vite.config.ts",
+    "tsconfig.json",
+    "tsconfig.node.json",
+    "index.html",
+    "src/index.css",
+    "src/types.ts",
+    "src/components/HabitForm.tsx",
+    "src/components/HabitItem.tsx",
+    "src/components/FilterBar.tsx",
+    "src/App.tsx",
+    "src/main.tsx"
+  ],
+  "updated_at": 1798363853.9715228
+}

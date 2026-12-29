@@ -28,7 +28,7 @@ class HardwareTopology:
     # Local Cortex Specs
     local_gpu: str = "NVIDIA GeForce RTX 4050 6GB Laptop GPU"
     local_vram_gb: float = 6.0
-    local_cortex_models: List[str] = field(default_factory=lambda: ["ollama/dolphin-llama3:8b", "ollama/llama3.2:3b"])
+    local_cortex_models: List[str] = field(default_factory=lambda: ["ollama/dolphin-llama3:latest", "ollama/llama3.2:3b"])
     cortex_responsibilities: List[str] = field(default_factory=lambda: [
         "Biometric Voice Authentication",
         "Sensitive Credential Vault Storage",
@@ -41,8 +41,8 @@ class HardwareTopology:
     cloud_muscle_models: List[str] = field(default_factory=lambda: [
         "groq/openai/gpt-oss-120b",
         "groq/openai/gpt-oss-20b",
-        "google/gemini-3.5-flash-lite",
-        "google/gemini-3.1-flash-lite"
+        "google/gemini-2.5-flash",
+        "google/gemini-3-flash-preview"
     ])
     muscle_responsibilities: List[str] = field(default_factory=lambda: [
         "Deep Native CoT Reasoning",

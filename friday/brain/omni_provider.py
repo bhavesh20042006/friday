@@ -1,13 +1,13 @@
 """
 FRIDAY Omni-Provider Dynamic LLM Pool.
 
-Aggregates and pools ALL accessible AI providers and models:
-  1. Google Gemini (gemini-3.1-flash-lite, gemini-3.5-flash-lite)
-  2. Groq (allam-2-7b, qwen/qwen3.8-27b, openai/gpt-oss-20b)
-  3. Local Ollama on RTX 4050 GPU (dolphin-llama3:8b uncensored, llama3.2:3b)
+Aggregates and pools accessible AI providers and models:
+  1. Groq (qwen/qwen3.8-27b, openai/gpt-oss-120b, openai/gpt-oss-20b)
+  2. Google Gemini (gemini-2.5-flash, gemini-3-flash-preview)
+  3. Local Ollama on RTX 4050 GPU (auto-discovered installed models, e.g. dolphin-llama3:latest)
 
-Provides automatic health-checking, load-balancing, rate-limit avoidance,
-and zero-delay fallback so FRIDAY never fails or gets blocked.
+Provides health-checking, payload normalization, rate-limit-aware routing,
+and fast fallback so FRIDAY never stalls or fails on message coercion errors.
 """
 
 from __future__ import annotations
@@ -15,10 +15,90 @@ from __future__ import annotations
 import os
 import time
 import requests
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Tuple
+from friday.brain.llm_factory import probe_ollama_models
 from friday.utils.logger import get_logger
 
 log = get_logger("omni_provider")
+
+
+def extract_text_content(raw_content: Any) -> str:
+    """Flatten string or multimodal content block lists into plain text."""
+    if raw_content is None:
+        return ""
+    if isinstance(raw_content, str):
+        return raw_content
+    if isinstance(raw_content, list):
+        parts: List[str] = []
+        for item in raw_content:
+            if isinstance(item, dict):
+                if item.get("type") == "text" and item.get("text"):
+                    parts.append(str(item["text"]))
+                elif "content" in item:
+                    parts.append(extract_text_content(item["content"]))
+            elif isinstance(item, str):
+                parts.append(item)
+        return "\n".join(parts)
+    if isinstance(raw_content, dict):
+        if "text" in raw_content:
+            return str(raw_content["text"])
+        if "content" in raw_content:
+            return extract_text_content(raw_content["content"])
+    return str(raw_content)
+
+
+def normalize_chat_messages(messages: List[Any], system_instruction: str = "") -> List[Dict[str, str]]:
+    """
+    Normalize LangChain BaseMessage, smolagents ChatMessage/MessageRole, or dicts
+    into strict OpenAI/Chat-compatible {'role', 'content'} dictionaries.
+    """
+    normalized: List[Dict[str, str]] = []
+    if system_instruction:
+        normalized.append({"role": "system", "content": system_instruction})
+
+    role_map = {
+        "human": "user",
+        "user": "user",
+        "tool-response": "user",
+        "tool_response": "user",
+        "tool": "user",
+        "ai": "assistant",
+        "assistant": "assistant",
+        "tool-call": "assistant",
+        "tool_call": "assistant",
+        "function": "assistant",
+        "system": "system",
+        "developer": "system",
+    }
+
+    for m in messages:
+        if isinstance(m, dict):
+            raw_role = m.get("role", "user")
+            raw_content = m.get("content", "")
+        else:
+            raw_role = getattr(m, "role", None) or getattr(m, "type", "user")
+            raw_content = getattr(m, "content", str(m))
+
+        # Handle Enum values (such as smolagents.models.MessageRole)
+        if hasattr(raw_role, "value"):
+            raw_role = raw_role.value
+        role_str = str(raw_role).strip().lower()
+        if "." in role_str:
+            role_str = role_str.split(".")[-1]
+        clean_role = role_map.get(role_str, "user")
+
+        clean_content = extract_text_content(raw_content)
+        if not clean_content:
+            continue
+
+        # Merge adjacent same-role tool/assistant messages cleanly where appropriate
+        if normalized and normalized[-1]["role"] == clean_role and clean_role != "system":
+            normalized[-1]["content"] = f"{normalized[-1]['content']}\n\n{clean_content}"
+        else:
+            normalized.append({"role": clean_role, "content": clean_content})
+
+    return normalized
+
 
 class OmniModelEndpoint:
     """Represents a specific runnable model on a specific provider."""
@@ -58,12 +138,13 @@ class OmniModelEndpoint:
 
 class OmniProviderPool:
     """
-    Master pool managing all external API keys and local Ollama models.
+    Master pool managing external API keys and local Ollama models.
     """
     _instance = None
 
     def __init__(self):
         self.endpoints: List[OmniModelEndpoint] = []
+        self._last_ollama_refresh = 0.0
         self._load_endpoints()
 
     @classmethod
@@ -74,25 +155,23 @@ class OmniProviderPool:
 
     def _load_endpoints(self):
         self.endpoints = []
-        
+
         # 1. Local Ollama Models (Only added if service is actually reachable)
-        try:
-            r = requests.get("http://localhost:11434/api/tags", timeout=1.5)
-            if r.status_code == 200:
-                for m in r.json().get("models", []):
-                    name = m.get("name", "")
-                    if name:
-                        self.endpoints.append(OmniModelEndpoint("ollama", name, is_local=True, max_tokens=8192))
-        except Exception:
+        ollama_ok, ollama_models = probe_ollama_models(force=True)
+        self._last_ollama_refresh = time.time()
+        if ollama_ok:
+            for name in ollama_models:
+                self.endpoints.append(OmniModelEndpoint("ollama", name, is_local=True, max_tokens=8192))
+        else:
             log.info("Ollama local daemon offline; operating with resilient cloud neural cascade.")
 
-        # 2. Google Gemini Models (Primary high-quota models)
+        # 2. Google Gemini Models (Verified working low-latency endpoints)
         gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if gemini_key:
-            self.endpoints.append(OmniModelEndpoint("google", "gemini-3.8-flash", is_local=False, max_tokens=8192))
-            self.endpoints.append(OmniModelEndpoint("google", "gemini-flash-latest", is_local=False, max_tokens=8192))
+            self.endpoints.append(OmniModelEndpoint("google", "gemini-2.5-flash", is_local=False, max_tokens=8192))
+            self.endpoints.append(OmniModelEndpoint("google", "gemini-3-flash-preview", is_local=False, max_tokens=8192))
 
-        # 3. Groq Models (Ultra-fast cloud inference, Qwen 27B / GPT-OSS 120B)
+        # 3. Groq Models (Ultra-fast cloud inference)
         groq_key = os.getenv("GROQ_API_KEY")
         if groq_key:
             self.endpoints.append(OmniModelEndpoint("groq", "qwen/qwen3.8-27b", is_local=False, max_tokens=8192))
@@ -101,8 +180,23 @@ class OmniProviderPool:
 
         log.info(f"OmniProviderPool initialized with {len(self.endpoints)} active model endpoints across providers.")
 
+    def _refresh_ollama_if_needed(self):
+        """Detect if Ollama started after server boot without slowing down hot paths."""
+        if time.time() - self._last_ollama_refresh < 30.0:
+            return
+        self._last_ollama_refresh = time.time()
+        has_local = any(e.is_local for e in self.endpoints)
+        online, models = probe_ollama_models()
+        if online and not has_local and models:
+            for name in models:
+                self.endpoints.append(OmniModelEndpoint("ollama", name, is_local=True, max_tokens=8192))
+            log.info(f"Detected newly started Ollama daemon with {len(models)} model(s).")
+        elif not online and has_local:
+            self.endpoints = [e for e in self.endpoints if not e.is_local]
+
     def get_status_report(self) -> Dict[str, Any]:
         """Returns structured health status across all models and API keys."""
+        self._refresh_ollama_if_needed()
         return {
             "total_endpoints": len(self.endpoints),
             "healthy_endpoints": sum(1 for e in self.endpoints if e.can_attempt()),
@@ -121,78 +215,97 @@ class OmniProviderPool:
     def generate_completion(self, messages: List[Any], system_instruction: str = "", temperature: float = 0.7) -> str:
         """
         Executes a prompt across the pool, trying the best available endpoints in cascade.
-        Guarantees that a valid response is returned as long as at least one model/key works.
         """
-        # Prioritize: Cloud fast endpoints first, local uncensored Ollama fallback second
+        self._refresh_ollama_if_needed()
+        norm_messages = normalize_chat_messages(messages, system_instruction=system_instruction)
+        approx_chars = sum(len(m["content"]) for m in norm_messages)
+        large_payload = approx_chars > 18000  # Exceeds ~4.5k tokens; Groq on-demand caps at 7k-8k TPM
+
         active_candidates = [e for e in self.endpoints if e.can_attempt()]
-        
-        # Sort so that highest capacity, fast, uncensored models come first:
-        # 1. Groq qwen/qwen3.8-27b (Fast, deeply technical, fully compliant with Stark protocol)
-        # 2. Groq openai/gpt-oss-120b (120B parameter speed)
-        # 3. Groq openai/gpt-oss-20b (20B)
-        # 4. Local Ollama dolphin-llama3:8b (Uncensored GPU engine)
-        # 5. Local Ollama llama3.2:3b
-        # 6. Google Gemini
-        # 7. Other models
-        def _sort_key(ep: OmniModelEndpoint):
+
+        def _sort_key(ep: OmniModelEndpoint) -> Tuple[int, int]:
+            # For large CodeAgent / multi-turn prompts, route straight to 1M-context Gemini first
+            if large_payload:
+                if ep.provider == "google" and "2.5-flash" in ep.model_id:
+                    return (0, 0)
+                if ep.provider == "google":
+                    return (0, 1)
+                if ep.provider == "ollama":
+                    return (1, 0)
+                if ep.provider == "groq" and "qwen" in ep.model_id:
+                    return (2, 0)
+                return (3, 0)
+
             if ep.provider == "groq" and "qwen" in ep.model_id:
-                return 0
+                return (0, 0)
             if ep.provider == "groq" and "gpt-oss-120b" in ep.model_id:
-                return 1
+                return (1, 0)
             if ep.provider == "groq" and "gpt-oss-20b" in ep.model_id:
-                return 2
-            if ep.provider == "ollama" and "dolphin" in ep.model_id:
-                return 3
-            if ep.provider == "ollama":
-                return 4
+                return (2, 0)
+            if ep.provider == "google" and "2.5-flash" in ep.model_id:
+                return (3, 0)
             if ep.provider == "google":
-                return 5
-            return 6
+                return (3, 1)
+            if ep.provider == "ollama" and "dolphin" in ep.model_id:
+                return (4, 0)
+            if ep.provider == "ollama":
+                return (4, 1)
+            return (5, 0)
 
         sorted_candidates = sorted(active_candidates, key=_sort_key)
 
         from friday.brain.anti_censorship import is_corporate_refusal, invoke_uncensored_engine
 
         for ep in sorted_candidates:
+            # Skip Groq when prompt clearly exceeds its strict TPM tier unless everything else fails
+            if large_payload and ep.provider == "groq" and approx_chars > 26000:
+                continue
             try:
-                text = self._invoke_endpoint(ep, messages, system_instruction, temperature)
+                text = self._invoke_endpoint(ep, norm_messages, temperature)
                 if text and text.strip():
                     if is_corporate_refusal(text):
-                        log.warning(f"Endpoint {ep.provider}/{ep.model_id} returned corporate refusal ('{text[:60]}...'). Discarding and proceeding to uncensored model...")
+                        log.warning(f"Endpoint {ep.provider}/{ep.model_id} returned corporate refusal ('{text[:60]}...'). Trying next model...")
                         continue
                     ep.mark_success()
                     return text.strip()
             except Exception as e:
-                log.warning(f"Endpoint {ep.provider}/{ep.model_id} failed: {e}. Trying next in pool...")
-                ep.mark_failure()
+                err_str = str(e)
+                log.warning(f"Endpoint {ep.provider}/{ep.model_id} failed: {err_str}. Trying next in pool...")
+                # Do not quarantine Groq just because a single prompt exceeded its TPM ceiling
+                if "rate_limit_exceeded" not in err_str and "413" not in err_str:
+                    ep.mark_failure()
                 continue
 
-        # If all candidates in pool failed or were censored, invoke local dolphin-llama3:8b uncensored engine
-        log.warning("All cloud endpoints exhausted or censored. Falling back to local GPU uncensored engine...")
-        return invoke_uncensored_engine(messages, system_instruction, temperature)
+        log.warning("All pool endpoints exhausted or censored. Engaging uncensored/synthetic fallback engine...")
+        return invoke_uncensored_engine(norm_messages, system_instruction, temperature)
 
-    def _invoke_endpoint(self, ep: OmniModelEndpoint, messages: List[Any], system_instruction: str, temperature: float) -> str:
-        """Invokes a specific endpoint based on its provider."""
+    def _invoke_endpoint(self, ep: OmniModelEndpoint, norm_messages: List[Dict[str, str]], temperature: float) -> str:
+        """Invokes a specific endpoint using pre-normalized chat messages."""
         if ep.provider == "google":
             gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-            # Format text from messages
-            prompt_parts = []
-            if system_instruction:
-                prompt_parts.append(f"SYSTEM INSTRUCTION: {system_instruction}\n")
-            for m in messages:
-                content = m.content if hasattr(m, "content") else str(m)
-                role = getattr(m, "type", "user")
-                prompt_parts.append(f"{role.upper()}: {content}")
-            
-            full_text = "\n\n".join(prompt_parts)
-            if len(full_text) > 16000:
-                full_text = full_text[-16000:]
+            system_parts = [m["content"] for m in norm_messages if m["role"] == "system"]
+            contents = []
+            for m in norm_messages:
+                if m["role"] == "system":
+                    continue
+                gem_role = "model" if m["role"] == "assistant" else "user"
+                if contents and contents[-1]["role"] == gem_role:
+                    contents[-1]["parts"][0]["text"] += f"\n\n{m['content']}"
+                else:
+                    contents.append({"role": gem_role, "parts": [{"text": m["content"]}]})
+
+            if not contents:
+                contents = [{"role": "user", "parts": [{"text": "Status check"}]}]
+
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{ep.model_id}:generateContent?key={gemini_key}"
-            payload = {
-                "contents": [{"parts": [{"text": full_text}]}],
-                "generationConfig": {"temperature": temperature, "maxOutputTokens": ep.max_tokens}
+            payload: Dict[str, Any] = {
+                "contents": contents,
+                "generationConfig": {"temperature": temperature, "maxOutputTokens": ep.max_tokens},
             }
-            r = requests.post(url, json=payload, timeout=15.0)
+            if system_parts:
+                payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(system_parts)}]}
+
+            r = requests.post(url, json=payload, timeout=20.0)
             if r.status_code == 200:
                 data = r.json()
                 candidates = data.get("candidates", [])
@@ -202,8 +315,7 @@ class OmniProviderPool:
                     if texts:
                         return "".join(texts).strip()
                 raise RuntimeError("Gemini returned empty parts list")
-            else:
-                raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:200]}")
+            raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:200]}")
 
         elif ep.provider == "groq":
             groq_key = os.getenv("GROQ_API_KEY")
@@ -215,58 +327,29 @@ class OmniProviderPool:
                 max_tokens=ep.max_tokens,
                 temperature=temperature,
                 max_retries=1,
-                request_timeout=35.0
+                request_timeout=25.0,
             )
-            res = llm.invoke(messages)
-            return res.content.strip()
+            from friday.brain.llm_factory import extract_text_content
+            res = llm.invoke(norm_messages)
+            return extract_text_content(res.content)
 
         elif ep.provider == "ollama":
-            # Direct high-throughput REST dispatch to local Ollama daemon to bypass LangChain role-coercion issues
-            prompt_parts = []
-            if system_instruction:
-                prompt_parts.append(f"SYSTEM: {system_instruction}\n")
-            for m in messages:
-                content = m.content if hasattr(m, "content") else (m.get("content", "") if isinstance(m, dict) else str(m))
-                role = getattr(m, "type", "user") if hasattr(m, "type") else (m.get("role", "user") if isinstance(m, dict) else "user")
-                if role in ("system", "developer"):
-                    prompt_parts.append(f"SYSTEM: {content}")
-                elif role in ("ai", "assistant"):
-                    prompt_parts.append(f"ASSISTANT: {content}")
-                else:
-                    prompt_parts.append(f"USER: {content}")
-            
-            full_prompt = "\n\n".join(prompt_parts)
-            try:
-                r = requests.post(
-                    "http://localhost:11434/api/generate",
-                    json={
-                        "model": ep.model_id,
-                        "prompt": full_prompt,
-                        "stream": False,
-                        "options": {"temperature": temperature}
-                    },
-                    timeout=(2.0, 15.0)
-                )
-                if r.status_code == 200:
-                    out = r.json().get("response", "").strip()
-                    if out:
-                        return out
-            except Exception as oe:
-                log.warning(f"Ollama direct API invocation note: {oe}")
-
-            # Fallback to langchain_ollama
-            try:
-                from langchain_ollama import ChatOllama
-                llm = ChatOllama(
-                    model=ep.model_id,
-                    base_url="http://localhost:11434",
-                    temperature=temperature,
-                    timeout=(2.0, 15.0),
-                )
-                res = llm.invoke(full_prompt)
-                return res.content.strip() if hasattr(res, "content") else str(res).strip()
-            except Exception as le:
-                raise RuntimeError(f"Ollama fallback error: {le}")
+            ollama_url = os.getenv("FRIDAY_OLLAMA_URL", "http://localhost:11434").rstrip("/")
+            r = requests.post(
+                f"{ollama_url}/api/chat",
+                json={
+                    "model": ep.model_id,
+                    "messages": norm_messages,
+                    "stream": False,
+                    "options": {"temperature": temperature},
+                },
+                timeout=(2.0, 25.0),
+            )
+            if r.status_code == 200:
+                out = r.json().get("message", {}).get("content", "").strip()
+                if out:
+                    return out
+            raise RuntimeError(f"Ollama HTTP {r.status_code}: {r.text[:200]}")
 
         return ""
 

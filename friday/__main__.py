@@ -290,7 +290,8 @@ def status():
 @main.command("dashboard")
 @click.option("--port", default=5000, help="Port for the web server")
 @click.option("--host", default="127.0.0.1", help="Host interface to bind to")
-def dashboard(port: int, host: str):
+@click.option("--no-browser", is_flag=True, default=False, help="Do not automatically open the browser tab")
+def dashboard(port: int, host: str, no_browser: bool):
     """Launch the Iron Man-style HUD dashboard in your browser."""
     print_banner()
 
@@ -302,12 +303,27 @@ def dashboard(port: int, host: str):
         console.print("Copy .env.example to .env and add your API key.")
         sys.exit(1)
 
+    # Check if FRIDAY dashboard server is already alive on this port
+    import urllib.request
+    import webbrowser
+    probe_url = f"http://127.0.0.1:{port}/api/health"
+    try:
+        with urllib.request.urlopen(probe_url, timeout=1.5) as resp:
+            if resp.status == 200:
+                console.print(f"[bold green]>> F.R.I.D.A.Y. daemon is already running on port {port}.[/]")
+                if not no_browser:
+                    console.print(f"  [bold cyan]Opening HUD: http://127.0.0.1:{port}[/]\n")
+                    webbrowser.open(f"http://127.0.0.1:{port}")
+                return
+    except Exception:
+        pass
+
     console.print(f"[bold]Starting F.R.I.D.A.Y. HUD Dashboard on port {port}...[/]\n")
     console.print(f"  [bold cyan]Open in browser: http://127.0.0.1:{port}[/]\n")
     console.print("[dim]Press Ctrl+C to stop the server.[/]\n")
 
-    import webbrowser
-    webbrowser.open(f"http://127.0.0.1:{port}")
+    if not no_browser:
+        webbrowser.open(f"http://127.0.0.1:{port}")
 
     from friday.server import start_server
     start_server(host=host, port=port)
@@ -335,6 +351,106 @@ def autonomous_cycle_cmd():
     except Exception as e:
         console.print(f"\n[bold red]>> Standalone cycle failed: {e}[/]")
         sys.exit(1)
+
+
+@main.command("build")
+@click.option("--kind", type=click.Choice(["app", "game"]), default="app", help="Project type to synthesize")
+@click.option("--name", required=True, help="Project folder slug under projects/")
+@click.option("--stack", default="", help="react-vite | html5-app | fastapi-fullstack | html5-canvas | threejs-3d | pygame")
+@click.option("--desc", required=True, help="Detailed functional and visual specification")
+def cli_build(kind: str, name: str, stack: str, desc: str):
+    """Build and live-verify a multi-file App or Playable Game from CLI."""
+    print_banner()
+    if kind == "game":
+        from friday.executor.tools.app_builder import build_game
+        report = build_game(name, desc, stack or "html5-canvas", "", True, False)
+    else:
+        from friday.executor.tools.app_builder import build_web_app
+        report = build_web_app(name, desc, stack or "react-vite", "", True, False)
+    console.print(report)
+
+
+@main.command("swarm")
+@click.argument("tasks", nargs=-1, required=True)
+def cli_swarm(tasks):
+    """Dispatch multiple parallel tool-armed Unlimited Subagents from CLI."""
+    import json
+    from friday.executor.tools.orchestrator import orchestrate_subagent_swarm
+
+    print_banner()
+    console.print(orchestrate_subagent_swarm(json.dumps(list(tasks)), True))
+
+
+@main.command("goal")
+@click.option("--name", default="CLI Unlimited Goal", help="Goal label")
+@click.option("--verify-cmd", default="", help="Verification command that returns exit code 0 when done")
+@click.argument("objective")
+def cli_goal(name: str, verify_cmd: str, objective: str):
+    """Run an Unlimited self-healing autonomous Goal in the foreground until verified."""
+    from friday.executor.tools.orchestrator import launch_unlimited_goal, list_goals
+    import json
+
+    print_banner()
+    info = json.loads(launch_unlimited_goal(name, objective, verify_cmd, 0))
+    gid = info["goal_id"]
+    console.print(f"[bold cyan]Goal launched:[/] {gid} ({name})\n")
+    try:
+        while True:
+            all_goals = json.loads(list_goals())
+            cur = next((g for g in all_goals if g["goal_id"] == gid), None)
+            if cur and cur.get("status") != "running":
+                console.print(f"\n[bold green]Goal {gid} finished with status:[/] {cur.get('status')}")
+                console.print(cur.get("last_output", ""))
+                break
+            time.sleep(2.0)
+    except KeyboardInterrupt:
+        from friday.executor.tools.orchestrator import stop_goal
+        console.print(stop_goal(gid))
+
+
+@main.command("mcp-serve")
+def cli_mcp_serve():
+    """Serve all FRIDAY tools and resources as a standard stdio JSON-RPC 2.0 MCP Server."""
+    from friday.integrations.mcp_server import serve_stdio
+    raise SystemExit(serve_stdio())
+
+
+@main.command("desktop")
+@click.option("--port", default=5000, help="Cockpit server port")
+def cli_desktop(port: int):
+    """Open F.R.I.D.A.Y. in a native frameless Desktop App window (starts daemon if offline)."""
+    import urllib.request
+    from friday.integrations.ide_bridge import launch_desktop_app
+
+    print_banner()
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.5)
+    except Exception:
+        console.print(f"[bold yellow]>> Starting F.R.I.D.A.Y. server on port {port}...[/]")
+        import subprocess
+        from friday.config import PROJECT_ROOT
+        subprocess.Popen(
+            [sys.executable, "scripts/friday_watchdog.py", "--port", str(port), "--host", "0.0.0.0"],
+            cwd=str(PROJECT_ROOT),
+        )
+        for _ in range(25):
+            time.sleep(1)
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1.5)
+                break
+            except Exception:
+                pass
+    res = launch_desktop_app(port=port, dry_run=False)
+    console.print(f"[bold green]>> Desktop App Launched:[/] {res}")
+
+
+@main.command("ide-connect")
+@click.option("--editor", type=click.Choice(["vscode", "cursor", "antigravity", "all"]), default="all")
+def cli_ide_connect(editor: str):
+    """Write FRIDAY MCP bridge configs for VS Code, Cursor, and external IDEs."""
+    from friday.integrations.ide_bridge import connect_editor_configs
+    res = connect_editor_configs(target=editor)
+    console.print(res)
 
 
 # ══════════════════════════════════════════════════════════════════════

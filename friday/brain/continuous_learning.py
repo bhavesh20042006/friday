@@ -14,7 +14,7 @@ import asyncio
 from friday.config import DATA_DIR
 from friday.utils.logger import get_logger
 from langchain_core.messages import HumanMessage, SystemMessage
-from friday.brain.llm_factory import get_brain_llm
+from friday.brain.llm_factory import extract_text_content, get_brain_llm
 
 log = get_logger("learning")
 
@@ -67,7 +67,7 @@ async def synthesize_learning(goal: str, result: str = "", error: str = None, ac
             llm.invoke,
             [SystemMessage(content=sys_prompt), HumanMessage(content=trace)]
         )
-        lesson_text = decision.content.strip()
+        lesson_text = extract_text_content(decision.content)
         
         learning_record = {
             "timestamp": datetime.now().isoformat(),

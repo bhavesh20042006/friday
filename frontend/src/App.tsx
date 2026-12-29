@@ -9,6 +9,7 @@ import { CoTPipelineTile } from './components/Tiles/CoTPipelineTile';
 import { WorldModelTile } from './components/Tiles/WorldModelTile';
 import { MemoryTile } from './components/Tiles/MemoryTile';
 import { ResourceTile } from './components/Tiles/ResourceTile';
+import { ArtifactsDiffTile } from './components/Tiles/ArtifactsDiffTile';
 import { TileContainer } from './components/Layout/TileContainer';
 import { ConstellationBackground } from './components/Hologram/ConstellationBackground';
 import { GitFork, Share2, Database, Cpu } from 'lucide-react';
@@ -86,6 +87,8 @@ export const App: React.FC = () => {
             </TileContainer>
           </div>
         );
+      case 'artifacts':
+        return <ArtifactsDiffTile />;
       case 'settings':
         return <Settings />;
       default:

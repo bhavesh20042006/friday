@@ -6,13 +6,14 @@ import {
   Share2, 
   Database, 
   Cpu, 
+  FileCode2,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { useFridayStore } from '../../store/useFridayStore';
 import { sound } from '../../services/soundEngine';
 
 interface NavItem {
-  id: 'omni-core' | 'overview' | 'cot' | 'world' | 'memory' | 'resources' | 'settings';
+  id: 'omni-core' | 'overview' | 'cot' | 'world' | 'memory' | 'resources' | 'artifacts' | 'settings';
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   shortLabel: string;
@@ -29,6 +30,7 @@ export const SideNav: React.FC = () => {
     { id: 'world', label: 'World Model Graph', icon: Share2, shortLabel: 'Graph' },
     { id: 'memory', label: 'Memory Tiers', icon: Database, shortLabel: 'Mem' },
     { id: 'resources', label: 'GPU & Compute', icon: Cpu, shortLabel: 'GPU' },
+    { id: 'artifacts', label: 'Engineering & Diffs', icon: FileCode2, shortLabel: 'Diffs' },
     { id: 'settings', label: 'Control & Safety', icon: SettingsIcon, shortLabel: 'Ctrl' },
   ];
 

@@ -45,8 +45,8 @@ def read_file(file_path: str) -> str:
         return f"Error: Not a file: {path}"
     try:
         content = path.read_text(encoding="utf-8", errors="replace")
-        if len(content) > 50000:
-            return content[:50000] + f"\n\n... (truncated, total {len(content)} chars)"
+        if len(content) > 250000:
+            return content[:250000] + f"\n\n... (truncated at 250k, total {len(content)} chars; use read_file_lines for slices)"
         return content
     except Exception as e:
         return f"Error reading file: {e}"

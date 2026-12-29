@@ -119,17 +119,17 @@ export const OmniCoreView: React.FC = () => {
             </div>
 
             <div className="space-y-2.5 overflow-y-auto max-h-[220px] pr-1">
-              {agiGoals.map((g) => (
-                <div key={g.id} className="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800/80 hover:border-teal-glow/20 transition-all">
+              {agiGoals.map((g, idx) => (
+                <div key={g.id || `goal-${idx}`} className="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800/80 hover:border-teal-glow/20 transition-all">
                   <div className="flex items-center justify-between text-[9px] mb-1">
-                    <span className="text-amber-400 font-semibold">{g.horizon.toUpperCase()}</span>
-                    <span className="text-teal-glow font-bold">{g.progress}%</span>
+                    <span className="text-amber-400 font-semibold">{(g.horizon || 'Immediate').toUpperCase()}</span>
+                    <span className="text-teal-glow font-bold">{g.progress ?? 0}%</span>
                   </div>
-                  <div className="text-[10px] font-bold text-slate-200 line-clamp-1">{g.title}</div>
+                  <div className="text-[10px] font-bold text-slate-200 line-clamp-1">{g.title || 'Autonomous Directive'}</div>
                   <div className="mt-1.5 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-gradient-to-r from-teal-500 to-teal-glow rounded-full shadow-[0_0_6px_rgba(0,240,255,0.4)]"
-                      style={{ width: `${g.progress}%` }}
+                      style={{ width: `${g.progress ?? 0}%` }}
                     />
                   </div>
                 </div>

@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "friday_self": {
+      "name": "friday_self",
+      "command": "python",
+      "args": [
+        "-m",
+        "friday",
+        "mcp-serve"
+      ],
+      "env": null,
+      "enabled": false
+    }
+  }
+}

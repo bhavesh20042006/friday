@@ -185,12 +185,13 @@ Ensure:
 3. Return ONLY the valid Python code enclosed in a ```python ... ``` block. No conversational chit-chat."""
 
         try:
+            from friday.brain.llm_factory import extract_text_content
             resp = await asyncio.to_thread(
                 llm.invoke,
                 [SystemMessage(content="You are an expert autonomous software repair engineer."),
                  HumanMessage(content=prompt)]
             )
-            raw = resp.content.strip()
+            raw = extract_text_content(resp.content)
             # Extract code from markdown
             if "```python" in raw:
                 raw = raw.split("```python", 1)[1].split("```", 1)[0]

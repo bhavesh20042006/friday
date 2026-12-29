@@ -73,13 +73,13 @@ MODEL_REGISTRY = {
         "tier": "primary",
     },
     "gemini": {
-        "litellm_id": "gemini/gemini-3.8-flash",
+        "litellm_id": "gemini/gemini-2.5-flash",
         "key_env": "GEMINI_API_KEY",
         "strengths": "multimodal, large context, speed",
         "tier": "primary",
     },
     "ollama": {
-        "litellm_id": "ollama/dolphin-llama3:8b",
+        "litellm_id": "ollama/dolphin-llama3",
         "key_env": "OLLAMA_ACTIVE",
         "strengths": "uncensored 8B local reasoning for RTX 4050 GPU",
         "tier": "secondary",

@@ -24,11 +24,41 @@ export interface TelemetryPoint {
   cloudLatency: number;
 }
 
+export interface ThreadMeta {
+  thread_id: string;
+  title: string;
+  pinned?: boolean;
+  starred?: boolean;
+  archived?: boolean;
+  message_count?: number;
+  created_at?: number;
+  updated_at?: number;
+}
+
+export interface TaskStepItem {
+  title: string;
+  status: 'pending' | 'in_progress' | 'done' | 'skipped' | 'failed' | string;
+}
+
+export interface TaskQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  answer?: string;
+}
+
+export interface TaskState {
+  focus: string;
+  steps: TaskStepItem[];
+  pending_question: TaskQuestion | null;
+  updated_at: number;
+}
+
 interface FridayStoreState {
   // Theme & Operator
   theme: 'dark' | 'light';
   operator: string;
-  activeTab: 'omni-core' | 'overview' | 'cot' | 'world' | 'memory' | 'resources' | 'settings';
+  activeTab: 'omni-core' | 'overview' | 'cot' | 'world' | 'memory' | 'resources' | 'artifacts' | 'settings';
   
   // Real-time State
   status: SystemStatus | null;
@@ -44,13 +74,18 @@ interface FridayStoreState {
   selfHealingLogs: SelfHealingLog[];
   memoryLayers: MemoryLayerItem[];
   messages: ChatMessage[];
+  activeThreadId: string;
+  threads: ThreadMeta[];
+  taskState: TaskState;
   
   // Interactive Flags
+  backendConnected: boolean;
   isVoiceActive: boolean;
   isSpeaking: boolean;
   isExecutingCoT: boolean;
   isAgiThinking: boolean;
   isAutonomousLoopRunning: boolean;
+  lastLiveEvent: { id: number; event: string; timestamp: number; data: Record<string, any> } | null;
   safetyApprovalPending: {
     needed: boolean;
     reasons?: string[];
@@ -78,6 +113,16 @@ interface FridayStoreState {
   triggerCycle: (goal?: string) => Promise<void>;
   toggleGoalStatus: (goalId: string) => void;
   speak: (text: string) => Promise<void>;
+  refreshThreads: () => Promise<void>;
+  loadThread: (threadId: string) => Promise<void>;
+  createNewThread: (title?: string) => Promise<void>;
+  updateThreadMeta: (
+    threadId: string,
+    updates: { title?: string; pinned?: boolean; starred?: boolean; archived?: boolean }
+  ) => Promise<void>;
+  deleteThread: (threadId: string) => Promise<void>;
+  refreshTaskState: () => Promise<void>;
+  answerTaskQuestion: (questionId: string, answer: string) => Promise<void>;
 }
 
 const DEFAULT_TILES: TileLayout[] = [
@@ -278,6 +323,9 @@ const INITIAL_WORLD: WorldModelGraph = {
   relationsCount: 12,
 };
 
+let _initInFlight: Promise<void> | null = null;
+let _pollInFlight = false;
+
 export const useFridayStore = create<FridayStoreState>((set, get) => ({
   theme: 'dark',
   operator: 'Bhavesh Khullar',
@@ -294,6 +342,17 @@ export const useFridayStore = create<FridayStoreState>((set, get) => ({
   agiThoughts: INITIAL_THOUGHTS,
   selfHealingLogs: INITIAL_HEALING,
   memoryLayers: INITIAL_MEMORIES,
+  activeThreadId: 'default-web-thread',
+  threads: [
+    {
+      thread_id: 'default-web-thread',
+      title: 'Primary Cognitive Stream',
+      pinned: true,
+      starred: false,
+      archived: false,
+    },
+  ],
+  taskState: { focus: '', steps: [], pending_question: null, updated_at: 0 },
   
   messages: [
     {
@@ -361,11 +420,13 @@ class RecursiveSelfOptimizer:
     }
   ],
   
+  backendConnected: true,
   isVoiceActive: false,
   isSpeaking: false,
   isExecutingCoT: false,
   isAgiThinking: false,
   isAutonomousLoopRunning: true,
+  lastLiveEvent: null,
   safetyApprovalPending: null,
 
   tiles: DEFAULT_TILES,
@@ -395,6 +456,30 @@ class RecursiveSelfOptimizer:
   })),
 
   initStore: async () => {
+    if (_initInFlight) return _initInFlight;
+    _initInFlight = (async () => {
+    // Subscribe once immediately to real-time SSE telemetry stream on boot
+    if (typeof window !== 'undefined' && typeof EventSource !== 'undefined' && !(window as any).__fridayEventSource) {
+      try {
+        const es = new EventSource('/api/stream/events');
+        (window as any).__fridayEventSource = es;
+        es.onmessage = (msg) => {
+          try {
+            const parsed = JSON.parse(msg.data);
+            if (parsed && parsed.event && parsed.event !== 'stream_connected') {
+              set({ lastLiveEvent: parsed });
+              if (
+                String(parsed.event).startsWith('task_') ||
+                String(parsed.event).startsWith('operator_question')
+              ) {
+                get().refreshTaskState();
+              }
+            }
+          } catch {}
+        };
+      } catch {}
+    }
+
     const [status, metrics, agi, world, healing, hw] = await Promise.all([
       fridayApi.getStatus(),
       fridayApi.getSystemMetrics(),
@@ -408,15 +493,16 @@ class RecursiveSelfOptimizer:
       const now = new Date(Date.now() - (15 - i) * 2000);
       return {
         time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-        cpu: Math.max(10, Math.min(95, (metrics?.cpu.percent || 25) + Math.sin(i) * 12)),
-        gpu: Math.max(20, Math.min(98, (hw?.gpu.utilization || 65) + Math.cos(i) * 15)),
-        memory: Math.round(metrics?.memory.percent || 60),
-        tps: Math.round((hw?.edgeCloud.localTps || 32) + Math.sin(i * 2) * 5),
+        cpu: Math.max(10, Math.min(95, (metrics?.cpu?.percent ?? 25) + Math.sin(i) * 12)),
+        gpu: Math.max(20, Math.min(98, (hw?.gpu?.utilization ?? 65) + Math.cos(i) * 15)),
+        memory: Math.round(metrics?.memory?.percent ?? 60),
+        tps: Math.round((hw?.edgeCloud?.localTps ?? 32) + Math.sin(i * 2) * 5),
         cloudLatency: Math.round(120 + Math.sin(i) * 30),
       };
     });
 
     set({
+      backendConnected: Boolean(status?.online),
       status,
       metrics,
       metricsHistory: initialHistory,
@@ -427,9 +513,12 @@ class RecursiveSelfOptimizer:
       selfHealingLogs: healing,
     });
 
-    // Load persistent chat history from backend database
+    // Load persistent threads, task state, and chat history from backend database
+    await Promise.all([get().refreshThreads(), get().refreshTaskState()]);
+
     try {
-      const historyRaw = await fridayApi.getChatHistory(50);
+      const currentThreadId = get().activeThreadId || 'default-web-thread';
+      const historyRaw = await fridayApi.getChatHistory(80, currentThreadId);
       if (historyRaw && historyRaw.length > 0) {
         const historyMsgs: ChatMessage[] = historyRaw.map((m: any) => {
           let meta: any = {};
@@ -452,7 +541,9 @@ class RecursiveSelfOptimizer:
             executionResult: meta.executionResult,
           };
         });
-        const initialMsgs = get().messages.filter(m => m.id.startsWith('msg-init-'));
+        const initialMsgs = currentThreadId === 'default-web-thread'
+          ? get().messages.filter(m => m.id.startsWith('msg-init-'))
+          : [];
         const existingIds = new Set(historyMsgs.map(m => m.id));
         const combined = [
           ...initialMsgs.filter(m => !existingIds.has(m.id)),
@@ -466,29 +557,55 @@ class RecursiveSelfOptimizer:
 
     // Run initial CoT demo
     get().runCoT("Synthesize optimal edge-cloud workload distribution for zero-latency speech reasoning");
+    })();
+    try {
+      await _initInFlight;
+    } finally {
+      _initInFlight = null;
+    }
   },
 
   pollTelemetry: async () => {
-    const [metrics, hw] = await Promise.all([
-      fridayApi.getSystemMetrics(),
-      fridayApi.getHardwareStatus(),
-    ]);
+    if (_pollInFlight) return;
+    _pollInFlight = true;
+    try {
+      const wasConnected = get().backendConnected;
+      const isHealthy = await fridayApi.checkHealth();
+      if (!isHealthy) {
+        set({ backendConnected: false });
+        return;
+      }
 
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const newPoint: TelemetryPoint = {
-      time: timeStr,
-      cpu: Math.round(metrics.cpu.percent),
-      gpu: Math.round(hw.gpu.utilization),
-      memory: Math.round(metrics.memory.percent),
-      tps: Math.round(hw.edgeCloud.localTps),
-      cloudLatency: Math.round(hw.edgeCloud.cloudLatencyMs),
-    };
+      if (!wasConnected && isHealthy) {
+        set({ backendConnected: true });
+        await get().initStore();
+        return;
+      }
 
-    set((state) => ({
-      metrics,
-      hardware: hw,
-      metricsHistory: [...state.metricsHistory.slice(-24), newPoint],
-    }));
+      const [metrics, hw] = await Promise.all([
+        fridayApi.getSystemMetrics(),
+        fridayApi.getHardwareStatus(),
+      ]);
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const newPoint: TelemetryPoint = {
+        time: timeStr,
+        cpu: Math.round(metrics?.cpu?.percent ?? 0),
+        gpu: Math.round(hw?.gpu?.utilization ?? 0),
+        memory: Math.round(metrics?.memory?.percent ?? 0),
+        tps: Math.round(hw?.edgeCloud?.localTps ?? 0),
+        cloudLatency: Math.round(hw?.edgeCloud?.cloudLatencyMs ?? 142),
+      };
+
+      set((state) => ({
+        backendConnected: true,
+        metrics,
+        hardware: hw,
+        metricsHistory: [...state.metricsHistory.slice(-24), newPoint],
+      }));
+    } finally {
+      _pollInFlight = false;
+    }
   },
 
   sendChatMessage: async (content: string) => {
@@ -507,14 +624,16 @@ class RecursiveSelfOptimizer:
     }));
 
     try {
-      const res = await fridayApi.sendMessage(content);
+      const activeThread = get().activeThreadId || 'default-web-thread';
+      const res = await fridayApi.sendMessage(content, activeThread);
 
-      if (res.needs_approval) {
+      if (res.needs_approval || res.status === 'needs_approval') {
         set({
           safetyApprovalPending: {
             needed: true,
             reasons: res.reasons,
             task: content,
+            code: res.code,
           },
           isAgiThinking: false,
         });
@@ -533,9 +652,14 @@ class RecursiveSelfOptimizer:
       };
 
       set((state) => ({
+        backendConnected: true,
+        activeThreadId: res.thread_id || state.activeThreadId,
         messages: [...state.messages, botMsg],
         isAgiThinking: false,
       }));
+
+      get().refreshThreads();
+      get().refreshTaskState();
 
       // Speak if voice mode is enabled
       if (get().isVoiceActive) {
@@ -543,13 +667,15 @@ class RecursiveSelfOptimizer:
       }
     } catch (e: any) {
       const errorMsg = e?.message || "Communication interrupted with F.R.I.D.A.Y. Core.";
+      const isOnline = await fridayApi.checkHealth();
       set((state) => ({
+        backendConnected: isOnline,
         messages: [
           ...state.messages,
           {
             id: `err-${Date.now()}`,
             role: 'assistant',
-            content: `I encountered a communication interruption with the backend neural engine: ${errorMsg}\n\nPlease ensure the backend server daemon is running.`,
+            content: `I encountered a communication interruption with the backend neural engine: ${errorMsg}\n\nPlease ensure the backend server daemon is running (run start_friday.bat or start_friday_silent.vbs).`,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
             intent: 'error',
             confidence: 0.0,
@@ -584,7 +710,8 @@ class RecursiveSelfOptimizer:
     }
 
     try {
-      const res = await fridayApi.sendMessage(pending.task || 'Run approved command', undefined, true);
+      const activeThread = get().activeThreadId || 'default-web-thread';
+      const res = await fridayApi.sendMessage(pending.task || 'Run approved command', activeThread, true);
       const botMsg: ChatMessage = {
         id: `bot-appr-${Date.now()}`,
         role: 'assistant',
@@ -649,5 +776,96 @@ class RecursiveSelfOptimizer:
     setTimeout(() => {
       set({ isSpeaking: false });
     }, Math.min(8000, text.length * 60));
-  }
+  },
+
+  refreshThreads: async () => {
+    try {
+      const res = await fridayApi.listThreads(false);
+      if (Array.isArray(res.threads) && res.threads.length > 0) {
+        set({ threads: res.threads });
+      }
+    } catch {}
+  },
+
+  loadThread: async (threadId: string) => {
+    set({ activeThreadId: threadId, isAgiThinking: false });
+    try {
+      const historyRaw = await fridayApi.getChatHistory(100, threadId);
+      const mapped: ChatMessage[] = (historyRaw || []).map((m: any) => {
+        let meta: any = {};
+        try {
+          if (typeof m.metadata === 'string') meta = JSON.parse(m.metadata);
+          else if (typeof m.metadata === 'object' && m.metadata) meta = m.metadata;
+        } catch {}
+        return {
+          id: m.id || `msg-${m.timestamp}`,
+          role: (m.role || 'assistant') as 'user' | 'assistant' | 'system',
+          content: m.content,
+          timestamp: new Date((m.timestamp || Date.now() / 1000) * 1000).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }),
+          intent: m.intent || meta.intent || 'answer',
+          confidence: 0.99,
+          emotionalState: m.emotional_state || meta.emotionalState || 'Focused',
+          executionResult: meta.executionResult,
+        };
+      });
+      if (mapped.length === 0) {
+        set({
+          messages: [
+            {
+              id: `thread-empty-${Date.now()}`,
+              role: 'system',
+              content: `Switched to conversation thread \`${threadId}\`. Ready for new directives.`,
+              timestamp: new Date().toLocaleTimeString(),
+            },
+          ],
+        });
+      } else {
+        set({ messages: mapped });
+      }
+    } catch {}
+  },
+
+  createNewThread: async (title?: string) => {
+    const label = (title || '').trim() || `Session ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    try {
+      const created = await fridayApi.createThread(label);
+      const tid = created?.thread_id || `thread-${Date.now()}`;
+      await get().refreshThreads();
+      await get().loadThread(tid);
+    } catch {}
+  },
+
+  updateThreadMeta: async (threadId, updates) => {
+    try {
+      await fridayApi.updateThread(threadId, updates);
+      await get().refreshThreads();
+    } catch {}
+  },
+
+  deleteThread: async (threadId: string) => {
+    try {
+      await fridayApi.deleteThread(threadId);
+      await get().refreshThreads();
+      const next = get().threads[0]?.thread_id || 'default-web-thread';
+      await get().loadThread(next);
+    } catch {}
+  },
+
+  refreshTaskState: async () => {
+    try {
+      const state = await fridayApi.getTaskState();
+      if (state) set({ taskState: state });
+    } catch {}
+  },
+
+  answerTaskQuestion: async (questionId: string, answer: string) => {
+    try {
+      await fridayApi.answerTaskQuestion(questionId, answer);
+      await get().refreshTaskState();
+    } catch {}
+  },
 }));

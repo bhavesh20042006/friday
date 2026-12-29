@@ -1,0 +1,268 @@
+[
+  {
+    "workflow_id": "wf_59460025",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 2.671,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.004
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 2.665
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_0a844eaf",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 2.233,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.004
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 2.227
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_0e546c02",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.556,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.552
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_0fcfae79",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.623,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.619
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_a24c5ff6",
+    "description": "Parallel Workspace Audit",
+    "status": "completed",
+    "duration_sec": 0.022,
+    "phases": [
+      {
+        "phase": "audit",
+        "status": "done",
+        "duration_sec": 0.021
+      }
+    ],
+    "logs": [],
+    "result": {
+      "args": {},
+      "preview": "Contents of C:\\Users\\BHAVESH KHULLAR\\OneDrive\\Desktop\\friday\\friday\\executor:\n\ud83d\udcc4 __init__.py (71 B)\n\ud83d\udcc1 __pycache__/ (6 files)\n\ud83d\udcc4 agent.py (24.9 KB)\n\ud83d\udcc4 agentic_loop.py (14.6 KB)\n\ud83d\udcc4 hooks.py (9.5 KB)\n\ud83d\udcc4 sandbox_logic.py (59 B)\n\ud83d\udcc4 slash_commands.py (13.8 KB)\n\ud83d\udcc1 tools/ (231 files)\n\ud83d\udcc4 unlimited.py (21.0 KB)"
+    }
+  },
+  {
+    "workflow_id": "wf_29ddb7fc",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.652,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.648
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_17039676",
+    "description": "Parallel Workspace Audit",
+    "status": "completed",
+    "duration_sec": 0.014,
+    "phases": [
+      {
+        "phase": "audit",
+        "status": "done",
+        "duration_sec": 0.013
+      }
+    ],
+    "logs": [],
+    "result": {
+      "args": {},
+      "preview": "Contents of C:\\Users\\BHAVESH KHULLAR\\OneDrive\\Desktop\\friday\\friday\\executor:\n\ud83d\udcc4 __init__.py (71 B)\n\ud83d\udcc1 __pycache__/ (6 files)\n\ud83d\udcc4 agent.py (24.9 KB)\n\ud83d\udcc4 agentic_loop.py (14.6 KB)\n\ud83d\udcc4 hooks.py (9.5 KB)\n\ud83d\udcc4 sandbox_logic.py (59 B)\n\ud83d\udcc4 slash_commands.py (13.8 KB)\n\ud83d\udcc1 tools/ (231 files)\n\ud83d\udcc4 unlimited.py (21.0 KB)"
+    }
+  },
+  {
+    "workflow_id": "wf_022d33e1",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.806,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.802
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_dd433580",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.709,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.705
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_1e0c586f",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.659,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.656
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_586611bb",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 2.129,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.003
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 2.123
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  },
+  {
+    "workflow_id": "wf_c719293d",
+    "description": "Pytest DSL Check",
+    "status": "completed",
+    "duration_sec": 1.612,
+    "phases": [
+      {
+        "phase": "parallel_squares",
+        "status": "done",
+        "duration_sec": 0.002
+      },
+      {
+        "phase": "pipeline_and_tool",
+        "status": "done",
+        "duration_sec": 1.608
+      }
+    ],
+    "logs": [],
+    "result": {
+      "squares_sum": 60,
+      "has_branch": true
+    }
+  }
+]

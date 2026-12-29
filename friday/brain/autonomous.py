@@ -60,7 +60,7 @@ async def run_single_autonomous_cycle(last_error: str | None = None) -> str | No
     except Exception as e:
         log.warning(f"Failed to query battery status: {e}")
 
-    from friday.brain.llm_factory import get_brain_llm
+    from friday.brain.llm_factory import extract_text_content, get_brain_llm
     from friday.executor.agent import get_code_agent
     from friday.brain.continuous_learning import get_recent_learnings, synthesize_learning
 
@@ -99,7 +99,7 @@ async def run_single_autonomous_cycle(last_error: str | None = None) -> str | No
         llm.invoke,
         [SystemMessage(content=sys_prompt), HumanMessage(content=human_prompt)]
     )
-    goal = decision.content.strip()
+    goal = extract_text_content(decision.content)
 
     log.info(f"Autonomous Core Goal Decided: {goal}")
 

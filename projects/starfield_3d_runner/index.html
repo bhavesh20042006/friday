@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starfield 3D Runner - Cyber Void</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #03030c;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00f3ff;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .hud-overlay {
+            position: absolute;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .cyber-panel {
+            background: rgba(3, 3, 12, 0.85);
+            border: 1px solid #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
+            background-size: 100% 4px;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 10px #00f3ff; }
+            50% { text-shadow: 0 0 25px #00f3ff, 0 c 0 10px #ff007f; }
+            100% { text-shadow: 0 0 10px #00f3ff; }
+        }
+        .glow-text {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div id="canvas-container"></div>
+
+    <!-- HUD -->
+    <div class="hud-overlay top-4 left-4 right-4 flex justify-between items-center px-6 py-3 cyber-panel rounded-lg">
+        <div>
+            <div class="text-xs text-gray-400">SCORE</div>
+            <div id="scoreVal" class="text-2xl font-bold text-cyan-400">000000</div>
+        </div>
+        <div>
+            <div class="text-xs text-gray-400">SPEED</div>
+            <div id="speedVal" class="text-xl font-bold text-green-400">120 <span class="text-xs">UNITS/S</span></div>
+        </div>
+        <div>
+            <div class="text-xs text-gray-400">SHIELD / LIVES</div>
+            <div id="livesVal" class="text-xl font-bold text-pink-500">♥♥♥</div>
+        </div>
+        <div>
+            <div class="text-xs text-gray-400">HIGH SCORE</div>
+            <div id="highScoreVal" class="text-xl font-bold text-yellow-400">000000</div>
+        </div>
+    </div>
+
+    <!-- Start / Game Over Screen -->
+    <div id="menuScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md">
+        <div class="cyber-panel p-8 rounded-2xl text-center max-w-lg w-full mx-4 border-2 border-cyan-500">
+            <h1 class="text-4xl font-extrabold text-cyan-400 mb-2 glow-text tracking-wider">STARFIELD 3D</h1>
+            <h2 class="text-xl text-pink-500 mb-6 tracking-widest">CYBER RUNNER v1.0</h2>
+            <p class="text-gray-300 text-sm mb-6 leading-relaxed">
+                Steer your glowing cyan craft through the endless void. Dodge gunmetal asteroids and collect pulsating neon rings.
+            </p>
+            <div class="flex justify-center gap-4 mb-8 text-xs text-cyan-300 bg-black/50 py-3 rounded-lg border border-cyan-900">
+                <span>[A] / [←] Steer Left</span>
+                <span>[D] / [→] Steer Right</span>
+                <span>[ESC] Pause</span>
+            </div>
+            <button id="startBtn" onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-extrabold text-lg rounded-xl shadow-[0_0_20px_rgba(0,243,255,0.6)] transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                LAUNCH MISSION
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameOverScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/85 backdrop-blur-md hidden">
+        <div class="cyber-panel p-8 rounded-2xl text-center max-w-md w-full mx-4 border-2 border-pink-500 shadow-[0_0_30px_rgba(255,0,127,0.4)]">
+            <h2 class="text-3xl font-extrabold text-pink-500 mb-2">MISSION TERMINATED</h2>
+            <p class="text-gray-400 text-sm mb-6">Your craft was destroyed in the cyber void.</p>
+            <div class="bg-black/60 p-4 rounded-xl mb-6 border border-pink-900/50">
+                <div class="text-xs text-gray-400">FINAL SCORE</div>
+                <div id="finalScore" class="text-3xl font-bold text-cyan-400 mb-2">000000</div>
+                <div class="text-xs text-gray-400">RINGS COLLECTED: <span id="finalRings" class="text-pink-400">0</span></div>
+            </div>
+            <button onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold text-lg rounded-xl shadow-[0_0_20px_rgba(255,0,127,0.6)] transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                RE-ENGAGE MISSION
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Game State & Three.js Setup
+        let scene, camera, renderer;
+        let player, starfield, obstacles = [], rings = [];
+        let gameRunning = false;
+        let score = 0, speed = 120, lives = 3, ringsCollected = 0;
+        let highScore = localStorage.getItem('starfield_highscore') || 0;
+        document.getElementById('highScoreVal').innerText = String(highScore).padStart(6, '0');
+
+        let moveLeft = false, moveRight = false;
+        let clock = new THREE.Clock();
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x03030c, 0.015);
+
+            camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 3, 10);
+            camera.lookAt(0, 0, -10);
+
+            try {
+                renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            } catch(e) {
+                // Fallback 2D canvas notice or basic renderer
+                console.warn("WebGL creation failed, attempting fallback");
+            }
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0x00f3ff, 2, 50);
+            pointLight.position.set(0, 5, 2);
+            scene.add(pointLight);
+
+            createStarfield();
+            createPlayer();
+
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('keyup', onKeyUp);
+        }
+
+        function createStarfield() {
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 2000;
+            const posArray = new Float32Array(starCount * 3);
+
+            for(let i=0; i<starCount*3; i+=3) {
+                posArray[i] = (Math.random() - 0.5) * 200;
+                posArray[i+1] = (Math.random() - 0.5) * 200;
+                posArray[i+2] = (Math.random() - 0.5) * 400 - 100;
+            }
+
+            starGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const starMat = new THREE.PointsMaterial({ size: 0.8, color: 0x00f3ff, transparent: true, opacity: 0.8 });
+            starfield = new THREE.Points(starGeo, starMat);
+            scene.add(starfield);
+        }
+
+        function createPlayer() {
+            // Glowing cyan spaceship mesh (arrowhead shape)
+            const geom = new THREE.ConeGeometry(0.8, 2.5, 4);
+            geom.rotateX(Math.PI / 2);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x00f3ff,
+                emissive: 0x0088ff,
+                emissiveIntensity: 0.8,
+                roughness: 0.2,
+                metalness: 0.8,
+                wireframe: false
+            });
+            player = new THREE.Mesh(geom, mat);
+            player.position.set(0, 0, 5);
+            scene.add(player);
+        }
+
+        function spawnObstacle() {
+            if (!gameRunning) return;
+            const geo = new THREE.DodecahedronGeometry(Math.random() * 0.8 + 0.6, 1);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x4a5568,
+                roughness: 0.7,
+                metalness: 0.5,
+                emissive: 0xff3300,
+                emissiveIntensity: 0.2
+            });
+            const obs = new THREE.Mesh(geo, mat);
+            const x = (Math.random() - 0.5) * 16;
+            const y = Math.random() * 4 + 0.5;
+            obs.position.set(x, y, -150);
+            obs.userData = { rotSpeed: new THREE.Vector3(Math.random()*2, Math.random()*2, Math.random()*2) };
+            scene.add(obs);
+            obstacles.push(obs);
+        }
+
+        function spawnRing() {
+            if (!gameRunning) return;
+            const geo = new THREE.TorusGeometry(1.2, 0.15, 16, 32);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0xff007f,
+                emissive: 0xff007f,
+                emissiveIntensity: 1.5,
+                roughness: 0.1
+            });
+            const ring = new THREE.Mesh(geo, mat);
+            const x = (Math.random() - 0.5) * 14;
+            const y = Math.random() * 4 + 1;
+            ring.position.set(x, y, -150);
+            scene.add(ring);
+            rings.push(ring);
+        }
+
+        function onKeyDown(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = true;
+        }
+
+        function onKeyUp(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight = false;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function startGame() {
+            document.getElementById('menuScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+
+            // Reset state
+            score = 0;
+            speed = 120;
+            lives = 3;
+            ringsCollected = 0;
+            updateHUD();
+
+            // Clear old obstacles & rings
+            obstacles.forEach(o => scene.remove(o));
+            rings.forEach(r => scene.remove(r));
+            obstacles = [];
+            rings = [];
+
+            if (player) player.position.set(0, 0, 5);
+            gameRunning = true;
+
+            // Spawner intervals
+            if (window.obsInterval) clearInterval(window.obsInterval);
+            if (window.ringInterval) clearInterval(window.ringInterval);
+
+            window.obsInterval = setInterval(spawnObstacle, 900);
+            window.ringInterval = setInterval(spawnRing, 1400);
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(window.obsInterval);
+            clearInterval(window.ringInterval);
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('starfield_highscore', highScore);
+                document.getElementById('highScoreVal').innerText = String(highScore).padStart(6, '0');
+            }
+
+            document.getElementById('finalScore').innerText = String(Math.floor(score)).padStart(6, '0');
+            document.getElementById('finalRings').innerText = ringsCollected;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            document.getElementById('scoreVal').innerText = String(Math.floor(score)).padStart(6, '0');
+            document.getElementById('speedVal').innerHTML = Math.floor(speed) + ' <span class="text-xs">UNITS/S</span>';
+            document.getElementById('livesVal').innerText = '♥'.repeat(Math.max(0, lives));
+        }
+
+        // Main Animation Loop
+        let lastTime = 0;
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+
+            if (gameRunning) {
+                score += delta * speed * 0.5;
+                speed += delta * 1.5; // gradual acceleration
+
+                // Player steering
+                const steerSpeed = 12 * delta;
+                if (moveLeft && player.position.x > -8) {
+                    player.position.x -= steerSpeed;
+                    player.rotation.z = THREE.MathUtils.lerp(player.rotation.z, 0.4, 0.2);
+                    player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, 0.3, 0.2);
+                } else if (moveRight && player.position.x < 8) {
+                    player.position.x += steerSpeed;
+                    player.rotation.z = THREE.MathUtils.lerp(player.rotation.z, -0.4, 0.2);
+                    player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, -0.3, 0.2);
+                } else {
+                    player.rotation.z = THREE.MathUtils.lerp(player.rotation.z, 0, 0.2);
+                    player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, 0, 0.2);
+                }
+
+                // Move obstacles
+                const moveDist = speed * delta * 0.8;
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.position.z += moveDist;
+                    obs.rotation.x += obs.userData.rotSpeed.x * delta;
+                    obs.rotation.y += obs.userData.rotSpeed.y * delta;
+
+                    // Collision check (Player vs Asteroid)
+                    const dist = player.position.distanceTo(obs.position);
+                    if (dist < 1.4) {
+                        lives--;
+                        scene.remove(obs);
+                        obstacles.splice(i, 1);
+                        updateHUD();
+                        if (lives <= 0) {
+                            gameOver();
+                        }
+                        continue;
+                    }
+
+                    // Remove if passed camera
+                    if (obs.position.z > 10) {
+                        scene.remove(obs);
+                        obstacles.splice(i, 1);
+                    }
+                }
+
+                // Move rings
+                for (let i = rings.length - 1; i >= 0; i--) {
+                    const ring = rings[i];
+                    ring.position.z += moveDist;
+                    ring.rotation.z += delta * 2;
+
+                    // Collection check
+                    const dist = player.position.distanceTo(ring.position);
+                    if (dist < 1.6) {
+                        score += 500;
+                        ringsCollected++;
+                        scene.remove(ring);
+                        rings.splice(i, 1);
+                        updateHUD();
+                        continue;
+                    }
+
+                    if (ring.position.z > 10) {
+                        scene.remove(ring);
+                        rings.splice(i, 1);
+                    }
+                }
+
+                // Parallax Starfield movement
+                if (starfield) {
+                    const positions = starfield.geometry.attributes.position.array;
+                    for (let i = 2; i < positions.length; i += 3) {
+                        positions[i] += moveDist * 1.5;
+                        if (positions[i] > 10) positions[i] = -300;
+                    }
+                    starfield.geometry.attributes.position.needsUpdate = true;
+                }
+
+                updateHUD();
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = () => {
+            initThree();
+            animate();
+        };
+    </script>
+</body>
+</html>

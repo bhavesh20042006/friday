@@ -248,12 +248,13 @@ Generate 1 to 2 weekly milestones, each with 1 to 2 daily objectives, and 1 to 2
 Respond ONLY in valid JSON."""
 
         try:
+            from friday.brain.llm_factory import extract_text_content
             resp = await asyncio.to_thread(
                 llm.invoke,
                 [SystemMessage(content="You are an expert AGI planner. Output strictly valid JSON without markdown wrapping."),
                  HumanMessage(content=decomp_prompt)]
             )
-            raw = resp.content.strip()
+            raw = extract_text_content(resp.content)
             if raw.startswith("```json"):
                 raw = raw[7:]
             if raw.startswith("```"):

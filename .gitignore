@@ -10,6 +10,8 @@ __pycache__/
 dist/
 build/
 *.egg
+.pytest_cache/
+.ruff_cache/
 
 # ── Virtual Environment ──
 venv/
@@ -25,7 +27,14 @@ env/
 # ── Node / Frontend ──
 node_modules/
 frontend/node_modules/
+projects/*/dist/
 .npm/
+
+# ── External APKs & Decompilation Tools ──
+apks/
+decompiled_apps/
+tools/jadx/
+tools/jadx.zip
 
 # ── Data & Models ──
 data/voiceprints/*.pt
@@ -38,16 +47,21 @@ data/backups/
 data/cloud_backups/
 data/digital_life/
 data/knowledge/
-data/*.db
-data/*.db-shm
-data/*.db-wal
-data/*.sqlite
-data/*.sqlite3
-friday/data/*.db
-friday/data/*.db-shm
-friday/data/*.db-wal
-friday/data/*.sqlite
-friday/data/*.sqlite3
+data/security/
+data/edit_backups/
+data/unlimited_checkpoints/
+data/devservers/
+data/subagent_workspaces/
+data/friday_watchdog.pid
+data/friday_server.stop
+data/artifacts/verify_*.md
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.enc
+.encryption.key
 friday/data/chroma_db/
 friday/data/conversation_history.db
 backups/

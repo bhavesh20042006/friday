@@ -17,6 +17,8 @@ import {
 import { useFridayStore } from '../../store/useFridayStore';
 import { sound } from '../../services/soundEngine';
 import { AudioWaveformCanvas } from '../Hologram/AudioWaveformCanvas';
+import { MessageContent, CodeBlock } from '../Chat/MessageContent';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 export const ChatConsoleTile: React.FC = () => {
   const { 
@@ -36,20 +38,18 @@ export const ChatConsoleTile: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const handleCopy = (id: string, text: string) => {
-    try {
-      navigator.clipboard.writeText(text);
+  const handleCopy = async (id: string, text: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
       sound.playClick();
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
-    } catch (err) {
-      console.error("Failed to copy text:", err);
     }
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isAgiThinking]);
+    messagesEndRef.current?.scrollIntoView({ behavior: messages.length > 10 ? 'auto' : 'smooth' });
+  }, [messages.length, isAgiThinking]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,7 +120,7 @@ export const ChatConsoleTile: React.FC = () => {
             <div
               key={m.id}
               className={`flex items-start space-x-2.5 message-enter ${isUser ? 'justify-end' : 'justify-start'}`}
-              style={{ animationDelay: `${idx * 40}ms` }}
+              style={{ animationDelay: `${Math.min(idx, 8) * 30}ms` }}
             >
               {/* Bot/System Avatar */}
               {!isUser && (
@@ -173,9 +173,7 @@ export const ChatConsoleTile: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="whitespace-pre-wrap select-text cursor-text font-sans text-[13px] leading-relaxed selection:bg-teal-500 selection:text-black">
-                  {m.content}
-                </div>
+                <MessageContent content={m.content} className="font-sans text-[13px]" />
 
                 {/* Intent & Confidence tags */}
                 {isBot && (m.intent || m.confidence) && (
@@ -195,24 +193,11 @@ export const ChatConsoleTile: React.FC = () => {
 
                 {/* Execution Result */}
                 {m.executionResult && (
-                  <div className="mt-2.5 bg-slate-950/70 p-2.5 rounded-lg border border-teal-glow/10 font-mono text-[10px] select-text">
-                    <div className="text-[9px] uppercase text-slate-500 mb-1 flex items-center justify-between select-none">
-                      <div className="flex items-center space-x-1">
-                        <Code2 className="w-3 h-3 text-teal-400" />
-                        <span>Execution Output</span>
-                      </div>
-                      <button
-                        onClick={() => handleCopy(`${m.id}-code`, m.executionResult || '')}
-                        className="text-slate-400 hover:text-teal-300 p-0.5 cursor-pointer"
-                        title="Copy code"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <pre className="overflow-x-auto text-emerald-300/90 select-text cursor-text font-mono text-[11px] selection:bg-emerald-500 selection:text-black">
-                      {m.executionResult}
-                    </pre>
-                  </div>
+                  <CodeBlock
+                    code={m.executionResult}
+                    language="python"
+                    title="Execution Output"
+                  />
                 )}
 
                 {/* TTS Vocalize Button */}

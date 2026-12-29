@@ -78,6 +78,17 @@ class ConversationStore:
             """)
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_thread ON conversation_messages(thread_id, timestamp)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_role ON conversation_messages(role)")
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS conversation_threads (
+                    thread_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    pinned INTEGER NOT NULL DEFAULT 0,
+                    starred INTEGER NOT NULL DEFAULT 0,
+                    archived INTEGER NOT NULL DEFAULT 0,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL
+                )
+            """)
             conn.commit()
 
     def record_message(
@@ -109,6 +120,11 @@ class ConversationStore:
                 msg.content, msg.intent, msg.emotional_state,
                 json.dumps(msg.metadata)
             ))
+            cursor.execute("""
+                INSERT INTO conversation_threads (thread_id, title, pinned, starred, archived, created_at, updated_at)
+                VALUES (?, ?, 0, 0, 0, ?, ?)
+                ON CONFLICT(thread_id) DO UPDATE SET updated_at = excluded.updated_at
+            """, (msg.thread_id, (msg.content or msg.thread_id)[:64].replace("\n", " "), msg.timestamp, msg.timestamp))
             conn.commit()
         return msg
 
@@ -237,6 +253,115 @@ class ConversationStore:
                 return cursor.fetchone()[0]
         except Exception:
             return 0
+
+    def list_threads(self, include_archived: bool = False, limit: int = 50) -> List[Dict[str, Any]]:
+        """List conversation threads ordered by pinned status and latest activity."""
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            # Backfill thread metadata for any pre-existing messages missing a thread row
+            cursor.execute("""
+                INSERT OR IGNORE INTO conversation_threads (thread_id, title, pinned, starred, archived, created_at, updated_at)
+                SELECT thread_id, COALESCE(MAX(SUBSTR(content, 1, 64)), thread_id), 0, 0, 0, MIN(timestamp), MAX(timestamp)
+                FROM conversation_messages
+                GROUP BY thread_id
+            """)
+            conn.commit()
+            where = "" if include_archived else "WHERE t.archived = 0"
+            cursor.execute(f"""
+                SELECT t.thread_id, t.title, t.pinned, t.starred, t.archived, t.created_at, t.updated_at,
+                       COUNT(m.id) AS message_count
+                FROM conversation_threads t
+                LEFT JOIN conversation_messages m ON m.thread_id = t.thread_id
+                {where}
+                GROUP BY t.thread_id
+                ORDER BY t.pinned DESC, t.updated_at DESC
+                LIMIT ?
+            """, (limit,))
+            rows = cursor.fetchall()
+
+        return [
+            {
+                "thread_id": r[0],
+                "title": (r[1] or r[0]).replace("\n", " "),
+                "pinned": bool(r[2]),
+                "starred": bool(r[3]),
+                "archived": bool(r[4]),
+                "created_at": r[5],
+                "updated_at": r[6],
+                "message_count": r[7],
+            }
+            for r in rows
+        ]
+
+    def create_thread(self, title: str = "New Directive") -> Dict[str, Any]:
+        tid = f"web-{int(time.time())}-{str(uuid.uuid4())[:4]}"
+        now = time.time()
+        clean_title = (title or "New Directive").strip()[:80]
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "INSERT INTO conversation_threads (thread_id, title, pinned, starred, archived, created_at, updated_at) VALUES (?, ?, 0, 0, 0, ?, ?)",
+                (tid, clean_title, now, now),
+            )
+            conn.commit()
+        return {"thread_id": tid, "title": clean_title, "pinned": False, "starred": False, "archived": False, "created_at": now, "updated_at": now, "message_count": 0}
+
+    def update_thread(
+        self,
+        thread_id: str,
+        title: Optional[str] = None,
+        pinned: Optional[bool] = None,
+        starred: Optional[bool] = None,
+        archived: Optional[bool] = None,
+    ) -> Optional[Dict[str, Any]]:
+        updates: List[str] = []
+        params: List[Any] = []
+        if title is not None:
+            updates.append("title = ?")
+            params.append(title.strip()[:100] or thread_id)
+        if pinned is not None:
+            updates.append("pinned = ?")
+            params.append(1 if pinned else 0)
+        if starred is not None:
+            updates.append("starred = ?")
+            params.append(1 if starred else 0)
+        if archived is not None:
+            updates.append("archived = ?")
+            params.append(1 if archived else 0)
+        if not updates:
+            return None
+        updates.append("updated_at = ?")
+        params.append(time.time())
+        params.append(thread_id)
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.cursor()
+            cur.execute(f"UPDATE conversation_threads SET {', '.join(updates)} WHERE thread_id = ?", params)
+            conn.commit()
+            if cur.rowcount == 0:
+                return None
+        for th in self.list_threads(include_archived=True, limit=200):
+            if th["thread_id"] == thread_id:
+                return th
+        return None
+
+    def export_thread_markdown(self, thread_id: Optional[str] = None) -> str:
+        msgs = self.get_recent_messages(thread_id=thread_id, limit=500)
+        lines = [f"# F.R.I.D.A.Y. Transcript ({thread_id or 'All Threads'})\n"]
+        for m in msgs:
+            ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(m.timestamp))
+            lines.append(f"## {m.role.upper()} [{ts}]\n\n{m.content}\n")
+        return "\n".join(lines)
+
+    def delete_thread(self, thread_id: str) -> bool:
+        """Delete a conversation thread and its messages cleanly."""
+        tid = (thread_id or "").strip()
+        if not tid:
+            return False
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.cursor()
+            cur.execute("DELETE FROM conversation_messages WHERE thread_id = ?", (tid,))
+            cur.execute("DELETE FROM conversation_threads WHERE thread_id = ?", (tid,))
+            conn.commit()
+            return cur.rowcount > 0
 
 
 # Singleton

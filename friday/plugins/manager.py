@@ -48,5 +48,11 @@ def load_plugins():
                     
         except Exception as e:
             log.error(f"Failed to load plugin {file.name}: {e}")
-            
+
+    try:
+        from friday.plugins.bundles import load_enabled_bundle_tools
+        tools.extend(load_enabled_bundle_tools())
+    except Exception as be:
+        log.warning(f"Failed to load plugin bundle tools: {be}")
+
     return tools

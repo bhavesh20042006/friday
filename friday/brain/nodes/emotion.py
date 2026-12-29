@@ -53,13 +53,15 @@ def determine_emotion(state: FridayStateSchema) -> dict:
         from friday.config import get_settings
         settings = get_settings()
         
+        from friday.brain.llm_factory import extract_text_content
+
         # Groq and OpenAI support response_format={"type": "json_object"}
         if settings.llm_provider in ["groq", "openai"]:
             response = llm.invoke(messages, response_format={"type": "json_object"})
         else:
             response = llm.invoke(messages)
 
-        content = response.content.strip()
+        content = extract_text_content(response.content)
         
         # Clean up markdown code blocks if the LLM wrapped the JSON
         if content.startswith("```json"):

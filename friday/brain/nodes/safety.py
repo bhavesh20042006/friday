@@ -56,11 +56,11 @@ def _pattern_scan(code: str) -> tuple[str, list[str]]:
 
 
 def _llm_analyze(code: str) -> tuple[str, list[str]]:
-    from friday.brain.llm_factory import get_brain_llm
+    from friday.brain.llm_factory import extract_text_content, get_brain_llm
     llm = get_brain_llm(max_tokens=256, temperature=0.0)
     try:
         response = llm.invoke([SystemMessage(content=SAFETY_PROMPT.format(code=code))])
-        content = response.content.strip()
+        content = extract_text_content(response.content)
         if content.startswith("```"):
             content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
         result = json.loads(content)

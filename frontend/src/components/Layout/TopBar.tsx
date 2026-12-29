@@ -22,6 +22,7 @@ export const TopBar: React.FC = () => {
     isSpeaking, 
     operator, 
     isAgiThinking,
+    backendConnected,
     activeTab,
     setTab
   } = useFridayStore();
@@ -88,13 +89,23 @@ export const TopBar: React.FC = () => {
 
         {/* Live Status Badges */}
         <div className="hidden lg:flex items-center space-x-2 pl-4 border-l border-slate-800/60">
-          <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-900/50 border border-slate-800/60">
+          <div className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border ${
+            !backendConnected
+              ? 'bg-red-950/50 border-red-500/40'
+              : 'bg-slate-900/50 border-slate-800/60'
+          }`}>
             <div className="relative">
-              <div className={`w-1.5 h-1.5 rounded-full ${isAgiThinking ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-              <div className={`absolute inset-0 w-1.5 h-1.5 rounded-full ${isAgiThinking ? 'bg-amber-400' : 'bg-emerald-400'} animate-ping opacity-75`} />
+              <div className={`w-1.5 h-1.5 rounded-full ${
+                !backendConnected ? 'bg-red-500' : isAgiThinking ? 'bg-amber-400' : 'bg-emerald-400'
+              }`} />
+              <div className={`absolute inset-0 w-1.5 h-1.5 rounded-full ${
+                !backendConnected ? 'bg-red-500' : isAgiThinking ? 'bg-amber-400' : 'bg-emerald-400'
+              } animate-ping opacity-75`} />
             </div>
-            <span className="text-[10px] font-mono font-medium text-slate-400 tracking-wider">
-              {isAgiThinking ? 'REASONING' : 'NOMINAL'}
+            <span className={`text-[10px] font-mono font-medium tracking-wider ${
+              !backendConnected ? 'text-red-400 font-bold' : 'text-slate-400'
+            }`}>
+              {!backendConnected ? 'DAEMON OFFLINE' : isAgiThinking ? 'REASONING' : 'NOMINAL'}
             </span>
           </div>
 

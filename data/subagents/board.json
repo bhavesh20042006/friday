@@ -1,0 +1,37 @@
+[
+  {
+    "id": "79e6106f",
+    "timestamp": 1798368957.5145943,
+    "sender": "coordinator",
+    "topic": "goal_launch",
+    "message": "Launched unlimited goal 'Test Infinite Loop' [goal_c5251d23] (max_cycles=\u221e)"
+  },
+  {
+    "id": "923e4a65",
+    "timestamp": 1798368957.5680118,
+    "sender": "Goal:Test Infinite Loop (goal_c5251d23)",
+    "topic": "cycle_1",
+    "message": "CONTINUING \u2014 Cycle 1 progress recorded"
+  },
+  {
+    "id": "bfa2e961",
+    "timestamp": 1798368959.6113043,
+    "sender": "Goal:Test Infinite Loop (goal_c5251d23)",
+    "topic": "cycle_2",
+    "message": "VERIFIED COMPLETE \u2014 GOAL_COMPLETE: all checks verified"
+  },
+  {
+    "id": "4172e0e1",
+    "timestamp": 1798369700.6376872,
+    "sender": "coordinator",
+    "topic": "workspace_merge",
+    "message": "Merged 1 file(s) from sub_pytest_iso: tests/_pytest_iso_sample.txt"
+  },
+  {
+    "id": "681b4853",
+    "timestamp": 1798574158.4373827,
+    "sender": "coordinator",
+    "topic": "workspace_merge",
+    "message": "Merged 1 file(s) from sub_pytest_iso: tests/_pytest_iso_sample.txt"
+  }
+]

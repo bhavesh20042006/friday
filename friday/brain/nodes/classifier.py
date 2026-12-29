@@ -8,6 +8,7 @@ or needs clarification. Routes the pipeline accordingly.
 from __future__ import annotations
 
 import json
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -42,13 +43,22 @@ def classify_intent(state: FridayStateSchema) -> dict:
 
     # Fast Instant Intent Heuristics (0ms latency, zero cloud API wait)
     text_lower = user_text.lower().strip()
-    exec_phrases = ["run", "execute", "create file", "write file", "save file", "write script", "run script", "install", "pip install", "delete", "terminal", "powershell", "cmd"]
-    if any(ep in text_lower for ep in exec_phrases) and not any(q in text_lower for q in ["how to run", "how to execute", "explain how"]):
+    exec_phrases = [
+        "execute", "create file", "write file", "save file",
+        "write script", "run script", "pip install",
+        "run command", "run in terminal", "execute code",
+    ]
+    exec_word_patterns = [r"\brun\s+(?:this|the|a|my|python|script|command|cmd|powershell|diagnostics|test)\b"]
+    is_question = any(q in text_lower for q in ["how to run", "how to execute", "explain how", "why did"])
+    if not is_question and (
+        any(re.search(rf"\b{re.escape(ep)}\b", text_lower) for ep in exec_phrases)
+        or any(re.search(pat, text_lower) for pat in exec_word_patterns)
+    ):
         log.info("Fast intent matched: execute (confidence: 0.98)")
         return {"intent": "execute", "intent_confidence": 0.98}
 
     conversational_phrases = ["hi", "hello", "hey", "status", "who are you", "what can you do", "how are you", "explain", "tell me", "what is", "why", "who is", "help"]
-    if any(text_lower.startswith(cp) or text_lower == cp for cp in conversational_phrases):
+    if any(re.search(rf"^{re.escape(cp)}\b", text_lower) or text_lower == cp for cp in conversational_phrases):
         log.info("Fast intent matched: answer (confidence: 0.99)")
         return {"intent": "answer", "intent_confidence": 0.99}
 
@@ -70,9 +80,10 @@ def classify_intent(state: FridayStateSchema) -> dict:
     ]
 
     try:
+        from friday.brain.llm_factory import extract_text_content
         llm = _get_llm(requires_vision=bool(state.get("files")))
         response = llm.invoke(messages)
-        content = response.content.strip()
+        content = extract_text_content(response.content)
 
         # Parse JSON response
         # Handle potential markdown code block wrapping

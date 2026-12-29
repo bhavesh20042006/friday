@@ -209,13 +209,10 @@ class SystemSignalMonitor:
 
     @staticmethod
     def _check_internet(host="8.8.8.8", port=53, timeout=1.5) -> bool:
-        """Quick socket check for connectivity."""
+        """Quick socket check for connectivity without mutating global socket timeout."""
         try:
-            socket.setdefaulttimeout(timeout)
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.connect((host, port))
-            s.close()
-            return True
+            with socket.create_connection((host, port), timeout=timeout):
+                return True
         except Exception:
             return False
 

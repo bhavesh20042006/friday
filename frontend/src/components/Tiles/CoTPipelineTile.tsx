@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useFridayStore } from '../../store/useFridayStore';
 import { CoTStep } from '../../types';
+import { CodeBlock } from '../Chat/MessageContent';
 
 export const CoTPipelineTile: React.FC = () => {
   const { cotExecution, isExecutingCoT, runCoT } = useFridayStore();
@@ -147,13 +148,11 @@ export const CoTPipelineTile: React.FC = () => {
             </p>
 
             {activeStep.codeSnippet && (
-              <div className="mt-2 bg-slate-950/80 p-2.5 rounded-lg border border-teal-glow/10 font-mono text-[10px] text-teal-300/90 overflow-x-auto">
-                <div className="text-[8px] uppercase text-slate-500 mb-1 flex items-center space-x-1 tracking-wider">
-                  <Code2 className="w-3 h-3 text-teal-400" />
-                  <span>Synthesized Abstract Syntax Tree (AST)</span>
-                </div>
-                <pre className="text-emerald-300/90">{activeStep.codeSnippet}</pre>
-              </div>
+              <CodeBlock
+                code={activeStep.codeSnippet}
+                language="python"
+                title="Synthesized Abstract Syntax Tree (AST)"
+              />
             )}
           </div>
         )}

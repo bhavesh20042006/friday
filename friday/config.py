@@ -118,9 +118,9 @@ class Settings(BaseSettings):
         if self.llm_provider == "groq":
             return "qwen/qwen3.8-27b"
         if self.llm_provider == "google":
-            return "gemini-3.8-flash"
+            return "gemini-2.5-flash"
         if self.llm_provider == "ollama":
-            return "dolphin-llama3:8b"
+            return "dolphin-llama3"
         return "gpt-4o"
 
     @property

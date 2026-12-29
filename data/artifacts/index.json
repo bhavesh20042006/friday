@@ -1,0 +1,65 @@
+[
+  {
+    "filename": "agi_integrity_report.md",
+    "type": "verification",
+    "summary": "Comprehensive AGI system integrity and memory indices verification report for Operator Bhavesh.",
+    "status": "ready",
+    "created_at": 1798573161.037798
+  },
+  {
+    "filename": "hourly_progress_summary.md",
+    "type": "verification",
+    "summary": "Hourly Progress Summary Report for Operator Bhavesh",
+    "status": "ready",
+    "created_at": 1798479643.2358189
+  },
+  {
+    "filename": "pipeline_1798364828.md",
+    "type": "walkthrough",
+    "summary": "Pipeline (3 stages, 330.43s): Squad Build: game 'starfield_3d_runner' (threejs-3d) - ",
+    "status": "ready",
+    "created_at": 1798364828.0987103
+  },
+  {
+    "filename": "starfield_3d_runner_audit.md",
+    "type": "verification",
+    "summary": "QA Audit Report for Starfield 3D Runner - Zero errors, canvas rendering verified.",
+    "status": "ready",
+    "created_at": 1798364827.9907172
+  },
+  {
+    "filename": "starfield_3d_runner_walkthrough.md",
+    "type": "verification",
+    "summary": "Starfield 3D Runner successfully built and verified live with zero console errors.",
+    "status": "ready",
+    "created_at": 1798364764.261274
+  },
+  {
+    "filename": "game_starfield_3d_runner.md",
+    "type": "walkthrough",
+    "summary": "Game 'starfield_3d_runner' (threejs-3d) ready",
+    "status": "ready",
+    "created_at": 1798364699.7689087
+  },
+  {
+    "filename": "starfield_3d_runner_architecture.md",
+    "type": "research",
+    "summary": "Modular file architecture, visual theme, edge-case checklist, and verification plan for starfield_3d_runner.",
+    "status": "ready",
+    "created_at": 1798364543.6045926
+  },
+  {
+    "filename": "app_habit_spark_demo.md",
+    "type": "walkthrough",
+    "summary": "App 'habit_spark_demo' (react-vite) ready",
+    "status": "ready",
+    "created_at": 1798364000.9705448
+  },
+  {
+    "filename": "game_neon_dodge_demo.md",
+    "type": "walkthrough",
+    "summary": "Game 'neon_dodge_demo' (html5-canvas) ready at http://127.0.0.1:51289",
+    "status": "ready",
+    "created_at": 1798362987.9186811
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "name": "neon_dodge_demo",
+  "kind": "game",
+  "stack": "html5-canvas",
+  "description": "Neon cyber arcade dodger game on HTML5 Canvas: draw glowing cyan player ship at bottom moving left/right with Arrow keys or A/D, falling magenta plasma orbs, live score HUD, start prompt, and immediate visible animated neon grid on load.",
+  "files": [
+    "index.html",
+    "styles.css",
+    "audio.js",
+    "engine.js",
+    "game.js",
+    "README.md"
+  ],
+  "updated_at": 1798362980.255702
+}
